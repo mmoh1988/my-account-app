@@ -1,0 +1,3285 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#172f49">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<title>MY ACCOUNT</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #222326;
+  color: #f1f1f1;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  background: #172f49;
+  text-align: center;
+  padding: 25px 15px 35px;
+}
+
+header h1 {
+  font-size: 36px;
+  margin: 10px 0 30px;
+  direction: ltr;
+}
+
+header p { font-size: 21px; margin: 0; }
+
+#activeBranchDisplay {
+  margin: 22px auto 0;
+  padding: 13px;
+  max-width: 500px;
+  background: #29445f;
+  border: 1px solid #58718a;
+  border-radius: 12px;
+  font-size: 18px;
+  line-height: 1.8;
+}
+
+main {
+  padding: 25px 20px 90px;
+  max-width: 850px;
+  margin: auto;
+}
+
+h2 { font-size: 27px; margin: 20px 0 30px; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 18px;
+}
+
+.card {
+  background: #080808;
+  border-radius: 28px;
+  min-height: 170px;
+  padding: 25px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .12s, filter .12s;
+}
+
+.card span { font-size: 42px; }
+.card p { font-size: 22px; }
+
+.card:active, button:active {
+  transform: scale(.96);
+  filter: brightness(.8);
+}
+
+.panel {
+  background: #292929;
+  padding: 24px;
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+
+label {
+  display: block;
+  font-size: 20px;
+  margin: 20px 0 10px;
+}
+
+input, select {
+  width: 100%;
+  padding: 17px;
+  background: #444;
+  color: white;
+  border: 1px solid #777;
+  border-radius: 8px;
+  font-size: 17px;
+}
+
+button {
+  background: #687f96;
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 15px 20px;
+  font-size: 17px;
+  cursor: pointer;
+  transition: transform .12s, filter .12s;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  margin-top: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.actions button { flex: 1; }
+
+/* أزرار قسم المخزون: أربعة أزرار أفقية بعرض متساوٍ */
+.inventory-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  direction: rtl;
+}
+.inventory-actions button {
+  width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+  padding: 12px 4px;
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: normal;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+@media (max-width: 420px) {
+  .inventory-actions { gap: 5px; }
+  .inventory-actions button { font-size: 14px; padding: 10px 2px; }
+}
+
+.hidden { display: none !important; }
+
+#message, #branchMessage, #salesMessage {
+  font-size: 17px;
+  margin-top: 15px;
+  color: #78d99b;
+}
+
+.branch-item, .sale-item {
+  background: #353535;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 12px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.delete-button { background: #a43d3d; }
+.detail-button { background: #315b7d; }
+.print-button { background: #18794e; }
+
+.settings-button {
+  position: fixed;
+  bottom: 25px;
+  right: 18px;
+  width: 65px;
+  height: 65px;
+  border-radius: 18px;
+  background: #080808;
+  color: #8ecae6;
+  font-size: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 0;
+  margin: 0;
+}
+
+#toast {
+  position: fixed;
+  bottom: 22px;
+  left: 16px;
+  right: 16px;
+  padding: 15px;
+  border-radius: 10px;
+  background: #18794e;
+  color: white;
+  text-align: center;
+  font-weight: bold;
+  z-index: 9999;
+  opacity: 0;
+  transform: translateY(15px);
+  pointer-events: none;
+  transition: .25s ease;
+}
+
+#toast.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#toast.error { background: #b33b3b; }
+
+.total-box {
+  background: #172f49;
+  border-radius: 10px;
+  padding: 18px;
+  margin-top: 20px;
+  font-size: 23px;
+  text-align: center;
+  line-height: 1.8;
+}
+
+.payment-box {
+  background: #353535;
+  border-radius: 10px;
+  padding: 15px;
+  margin-top: 20px;
+}
+
+.status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 7px;
+  background: #555;
+  margin-top: 8px;
+  font-weight: bold;
+}
+
+.status.paid { background: #18794e; }
+.status.partial { background: #9a7021; }
+.status.unpaid { background: #a43d3d; }
+
+.invoice-details {
+  background: #242424;
+  padding: 15px;
+  margin-top: 12px;
+  border-radius: 10px;
+  line-height: 2;
+}
+
+footer {
+  text-align: center;
+  color: #8993a3;
+  font-size: 17px;
+  padding: 20px 10px 35px;
+}
+
+@media (max-width: 400px) {
+  .card { min-height: 150px; }
+  .card p { font-size: 19px; }
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #printArea, #printArea * { visibility: visible; }
+  #printArea {
+    display: block !important;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 100%;
+    color: #000;
+    background: #fff;
+    padding: 20px;
+    font-family: Arial, sans-serif;
+  }
+}
+
+.confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:99999;padding:20px}
+.confirm-overlay.show{display:flex}
+.confirm-box{width:100%;max-width:420px;background:#292929;border:1px solid #58718a;border-radius:16px;padding:22px;box-shadow:0 12px 40px rgba(0,0,0,.45);text-align:right}
+.confirm-message{font-size:18px;line-height:1.9;white-space:pre-wrap;margin:0 0 22px;color:#f1f1f1}
+.confirm-actions{display:flex;gap:12px;justify-content:flex-start}
+.confirm-actions button{min-width:105px;padding:12px 18px;border:0;border-radius:9px;font-size:17px;cursor:pointer}
+.confirm-ok{background:#1d5f91;color:#fff}
+.confirm-cancel{background:#555;color:#fff}
+
+
+/* مربعات تقارير صغيرة أسفل التقرير المعروض */
+.report-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin: 22px 0 18px;
+  padding: 12px;
+  background: #202326;
+  border-radius: 14px;
+}
+.report-nav.hidden { display: none !important; }
+.report-nav button {
+  width: 100%;
+  min-height: 64px;
+  margin: 0;
+  padding: 8px 5px;
+  border-radius: 11px;
+  background: #29445f;
+  font-size: 15px;
+  white-space: normal;
+  line-height: 1.35;
+}
+.report-nav button.home-nav-button { background: #46515d; }
+.report-nav button.active {
+  background: #1680b8;
+  outline: 2px solid #9edcff;
+  font-weight: bold;
+}
+@media (max-width: 400px) {
+  .report-nav { gap: 7px; padding: 9px; }
+  .report-nav button { min-height: 58px; font-size: 13px; padding: 7px 3px; }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>MY ACCOUNT</h1>
+  <p>نظام الإدارة والمحاسبة المتكامل</p>
+  <div id="activeBranchDisplay">
+    الفرع النشط: لم يتم اختيار فرع
+  </div>
+</header>
+
+<main>
+
+<section id="dashboard">
+  <h2>لوحة التحكم الرئيسية</h2>
+  <div class="grid">
+    <div class="card" onclick="openSales()">
+      <span>🛒</span><p>المبيعات</p>
+    </div>
+    <div class="card" onclick="showMessage('قسم المشتريات قيد التجهيز')">
+      <span>📦</span><p>المشتريات</p>
+    </div>
+    <div class="card" onclick="openInventory()">
+      <span>🏬</span><p>المخزون</p>
+    </div>
+    <div class="card" onclick="openContacts('customer')">
+      <span>👥</span><p>العملاء والموردون</p>
+    </div>
+    <div class="card" onclick="openSalesReport()">
+      <span>📊</span><p>التقارير</p>
+    </div>
+    <div class="card" onclick="showMessage('قسم الحسابات قيد التجهيز')">
+      <span>💰</span><p>الحسابات</p>
+    </div>
+    <div class="card" onclick="openBranches()">
+      <span>🏢</span><p>إدارة الفروع</p>
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="hidden">
+  <h2>إعدادات الشركة</h2>
+  <div class="panel">
+    <label>اسم الشركة أو المؤسسة</label>
+    <input id="company" placeholder="اكتب اسم الشركة">
+
+    <label>اسم المدير المسؤول</label>
+    <input id="manager" placeholder="اسم المدير">
+
+    <label>رقم الهاتف</label>
+    <input id="phone" placeholder="رقم الهاتف">
+
+    <label>عنوان الشركة</label>
+    <input id="address" placeholder="المدينة والعنوان">
+
+    <label>العملة الرئيسية</label>
+    <select id="currency">
+      <option value="YER">الريال اليمني YER</option>
+      <option value="USD">الدولار الأمريكي USD</option>
+      <option value="SAR">الريال السعودي SAR</option>
+    </select>
+
+    <div class="actions">
+      <button onclick="saveSettings()">حفظ بيانات الشركة</button>
+      <button onclick="goHome()">العودة للرئيسية</button>
+    </div>
+    <p id="message"></p>
+  </div>
+</section>
+
+<section id="branches" class="hidden">
+  <h2>إدارة الفروع</h2>
+  <div class="panel">
+    <label>اسم الفرع</label>
+    <input id="branchName" placeholder="اكتب اسم الفرع">
+
+    <label>رمز الفرع</label>
+    <input id="branchCode" placeholder="مثال BR001">
+
+    <label>عنوان الفرع</label>
+    <input id="branchAddress" placeholder="المدينة والعنوان">
+
+    <label>مدير الفرع</label>
+    <input id="branchManager" placeholder="اسم مدير الفرع">
+
+    <button onclick="addBranch()">إضافة الفرع</button>
+    <p id="branchMessage"></p>
+
+    <h2>الفروع المسجلة</h2>
+    <div id="branchesList"></div>
+    <button onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</section>
+
+<section id="sales" class="hidden">
+  <h2>فاتورة مبيعات جديدة</h2>
+
+  <div class="panel">
+    <label>رقم الفاتورة</label>
+    <input id="invoiceNumber" readonly>
+
+    <label>تاريخ البيع</label>
+    <input id="saleDate" type="date">
+
+    <label>اسم العميل</label>
+    <input id="customerName" placeholder="اسم العميل">
+
+    <label>اسم الصنف</label>
+    <input id="itemName" placeholder="اسم المنتج أو الصنف">
+
+    <label>الكمية</label>
+    <input id="quantity" type="number" min="0.01" step="any"
+      placeholder="أدخل الكمية" oninput="calculateTotal()">
+
+    <label>سعر الوحدة</label>
+    <input id="unitPrice" type="number" min="0" step="any"
+      placeholder="أدخل سعر الوحدة" oninput="calculateTotal()">
+
+    <div class="total-box">
+      الإجمالي:
+      <span id="saleTotal">0</span>
+      <span id="saleCurrency">YER</span>
+    </div>
+
+    <div class="payment-box">
+      <h3>بيانات الدفع</h3>
+
+      <label>طريقة الدفع</label>
+      <select id="paymentMethod" onchange="paymentMethodChanged()">
+        <option value="cash">نقداً</option>
+        <option value="credit">آجل</option>
+        <option value="partial">جزئي</option>
+      </select>
+
+      <label>المبلغ المدفوع</label>
+      <input id="paidAmount" type="number" min="0" step="any"
+        value="0" oninput="calculatePayment()">
+
+      <label>المبلغ المتبقي</label>
+      <input id="remainingAmount" readonly value="0">
+
+      <div class="total-box">
+        حالة الفاتورة:
+        <div id="paymentStatus" class="status unpaid">غير مدفوعة</div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button onclick="saveSale()">حفظ فاتورة المبيعات</button>
+      <button onclick="clearSaleForm()">فاتورة جديدة</button>
+    </div>
+
+    <p id="salesMessage"></p>
+
+    <h2>سجل فواتير المبيعات</h2>
+    <div id="salesList"></div>
+
+    <button onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</section>
+
+
+
+<section id="salesReport" class="hidden">
+  <h2>تقرير المبيعات</h2>
+  <div class="panel">
+    <label>من تاريخ</label>
+    <input id="reportFrom" type="date" onchange="renderSalesReport()">
+    <label>إلى تاريخ</label>
+    <input id="reportTo" type="date" onchange="renderSalesReport()">
+    <div class="actions">
+      <button onclick="setSalesReportRange('today')">اليوم</button>
+      <button onclick="setSalesReportRange('month')">هذا الشهر</button>
+      <button onclick="setSalesReportRange('all')">كل الفترات</button>
+    </div>
+    <div id="salesReportSummary"></div>
+    <h3>تفاصيل الفواتير</h3>
+    <div id="salesReportList"></div>
+    <div class="actions">
+      <button class="print-button" onclick="printSalesReport()">طباعة التقرير</button>
+    </div>
+  </div>
+</section>
+
+<section id="purchasesReport" class="hidden">
+  <h2>تقرير المشتريات</h2>
+  <div class="panel">
+    <label>من تاريخ</label>
+    <input id="purchaseReportFrom" type="date" onchange="renderPurchasesReport()">
+    <label>إلى تاريخ</label>
+    <input id="purchaseReportTo" type="date" onchange="renderPurchasesReport()">
+    <div class="actions">
+      <button onclick="setPurchasesReportRange('today')">اليوم</button>
+      <button onclick="setPurchasesReportRange('month')">هذا الشهر</button>
+      <button onclick="setPurchasesReportRange('all')">كل الفترات</button>
+    </div>
+    <div id="purchasesReportSummary"></div>
+    <h3>تفاصيل الفواتير</h3>
+    <div id="purchasesReportList"></div>
+    <div class="actions">
+      <button class="print-button" onclick="printPurchasesReport()">طباعة التقرير</button>
+    </div>
+  </div>
+</section>
+
+<section id="profitReport" class="hidden">
+  <h2>تقرير الأرباح والخسائر</h2>
+  <div class="panel">
+    <label>من تاريخ</label>
+    <input id="profitReportFrom" type="date" onchange="renderProfitReport()">
+    <label>إلى تاريخ</label>
+    <input id="profitReportTo" type="date" onchange="renderProfitReport()">
+    <div class="actions">
+      <button onclick="setProfitReportRange('today')">اليوم</button>
+      <button onclick="setProfitReportRange('month')">هذا الشهر</button>
+      <button onclick="setProfitReportRange('all')">كل الفترات</button>
+    </div>
+    <div id="profitReportSummary"></div>
+    <p class="branch-item">تنبيه محاسبي: تكلفة البضاعة هنا تقديرية اعتماداً على سعر الشراء الحالي المسجل للصنف في المخزون، وليست تكلفة تاريخية مؤكدة لكل فاتورة. المصروفات التشغيلية غير مسجلة في النظام حالياً؛ لذلك يعرض التقرير مجمل الربح التقديري ولا يدّعي حساب صافي الربح.</p>
+    <h3>تفاصيل المبيعات</h3>
+    <div id="profitReportList"></div>
+    <div class="actions">
+      <button class="print-button" onclick="printProfitReport()">طباعة التقرير</button>
+    </div>
+  </div>
+</section>
+
+<section id="inventoryReport" class="hidden">
+  <h2>تقرير المخزون وحركة الأصناف</h2>
+  <div class="panel">
+    <label>من تاريخ حركة المخزون</label>
+    <input id="inventoryReportFrom" type="date" onchange="renderInventoryReport()">
+    <label>إلى تاريخ حركة المخزون</label>
+    <input id="inventoryReportTo" type="date" onchange="renderInventoryReport()">
+    <div class="actions">
+      <button onclick="setInventoryReportRange('today')">اليوم</button>
+      <button onclick="setInventoryReportRange('month')">هذا الشهر</button>
+      <button onclick="setInventoryReportRange('all')">كل الفترات</button>
+    </div>
+    <div id="inventoryReportSummary"></div>
+    <h3>الأصناف والأرصدة</h3>
+    <div id="inventoryReportItems"></div>
+    <h3>حركة الأصناف خلال الفترة</h3>
+    <div id="inventoryReportMovements"></div>
+    <div class="actions">
+      <button class="print-button" onclick="printInventoryReport()">طباعة التقرير</button>
+    </div>
+  </div>
+</section>
+
+
+<section id="customerAccountsReport" class="hidden">
+  <h2>تقرير حسابات العملاء</h2>
+  <div class="panel">
+    <label>من تاريخ</label>
+    <input id="customerReportFrom" type="date" onchange="renderCustomerAccountsReport()">
+    <label>إلى تاريخ</label>
+    <input id="customerReportTo" type="date" onchange="renderCustomerAccountsReport()">
+    <div class="actions">
+      <button onclick="setCustomerReportRange('today')">اليوم</button>
+      <button onclick="setCustomerReportRange('month')">هذا الشهر</button>
+      <button onclick="setCustomerReportRange('all')">كل الفترات</button>
+    </div>
+    <div id="customerAccountsSummary"></div>
+    <h3>أرصدة العملاء</h3>
+    <div id="customerAccountsList"></div>
+    <h3>تفاصيل الفواتير وكشف الحساب</h3>
+    <div id="customerAccountsDetails"></div>
+    <div class="actions">
+      <button class="print-button" onclick="printCustomerAccountsReport()">طباعة التقرير</button>
+    </div>
+  </div>
+</section>
+
+
+<section id="supplierAccountsReport" class="hidden">
+  <h2>تقرير حسابات الموردين</h2>
+  <div class="panel">
+    <label>من تاريخ</label>
+    <input id="supplierReportFrom" type="date" onchange="renderSupplierAccountsReport()">
+    <label>إلى تاريخ</label>
+    <input id="supplierReportTo" type="date" onchange="renderSupplierAccountsReport()">
+    <div class="actions">
+      <button onclick="setSupplierReportRange('today')">اليوم</button>
+      <button onclick="setSupplierReportRange('month')">هذا الشهر</button>
+      <button onclick="setSupplierReportRange('all')">كل الفترات</button>
+    </div>
+    <div id="supplierAccountsSummary"></div>
+    <h3>أرصدة الموردين</h3>
+    <div id="supplierAccountsList"></div>
+    <h3>تفاصيل الفواتير وكشف الحساب</h3>
+    <div id="supplierAccountsDetails"></div>
+    <div class="actions">
+      <button class="print-button" onclick="printSupplierAccountsReport()">طباعة التقرير</button>
+    </div>
+  </div>
+</section>
+
+<section id="expenses" class="hidden">
+  <h2>إدارة المصروفات</h2>
+  <div class="panel">
+    <input id="expenseEditId" type="hidden">
+    <label>تاريخ المصروف</label>
+    <input id="expenseDate" type="date">
+    <label>تصنيف المصروف</label>
+    <select id="expenseCategory">
+      <option value="إيجار">إيجار</option><option value="رواتب">رواتب</option>
+      <option value="كهرباء ومياه">كهرباء ومياه</option><option value="نقل ومواصلات">نقل ومواصلات</option>
+      <option value="اتصالات وإنترنت">اتصالات وإنترنت</option><option value="صيانة">صيانة</option>
+      <option value="ضيافة">ضيافة</option><option value="أخرى">أخرى</option>
+    </select>
+    <label>بيان المصروف</label>
+    <input id="expenseDescription" placeholder="اكتب تفاصيل المصروف">
+    <label>المبلغ</label>
+    <input id="expenseAmount" type="number" min="0.01" step="any" placeholder="المبلغ">
+    <label>العملة</label>
+    <select id="expenseCurrency"><option value="YER">YER</option><option value="USD">USD</option><option value="SAR">SAR</option></select>
+    <div class="actions">
+      <button type="button" onclick="saveExpense()">حفظ المصروف</button>
+      <button type="button" onclick="clearExpenseForm()">مصروف جديد</button>
+    </div>
+    <p id="expenseMessage"></p>
+    <h3>سجل المصروفات</h3>
+    <div id="expensesSummary"></div>
+    <div id="expensesList"></div>
+    <button type="button" onclick="goHome()">العودة للرئيسية</button>
+  </div>
+</section>
+
+<div id="reportNav" class="report-nav hidden" aria-label="التنقل بين التقارير">
+  <button type="button" data-report="salesReport" onclick="openSalesReport()">المبيعات</button>
+  <button type="button" data-report="purchasesReport" onclick="openPurchasesReport()">المشتريات</button>
+  <button type="button" data-report="profitReport" onclick="openProfitReport()">الأرباح والخسائر</button>
+  <button type="button" data-report="inventoryReport" onclick="openInventoryReport()">المخزون</button>
+  <button type="button" data-report="customerAccountsReport" onclick="openCustomerAccountsReport()">حسابات العملاء</button>
+  <button type="button" data-report="supplierAccountsReport" onclick="openSupplierAccountsReport()">حسابات الموردين</button>
+  <button type="button" data-report="expenses" onclick="openExpenses()">المصروفات</button>
+  <button type="button" class="home-nav-button" onclick="goHome()">الرئيسية</button>
+</div>
+
+</main>
+
+
+
+
+<footer>MY ACCOUNT - الإصدار الأول</footer>
+
+<button class="settings-button"
+  onclick="openSettings()"
+  aria-label="إعدادات الشركة">⚙️</button>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="confirmOverlay" class="confirm-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmMessage">
+  <div class="confirm-box">
+    <p id="confirmMessage" class="confirm-message"></p>
+    <div class="confirm-actions">
+      <button type="button" id="confirmOk" class="confirm-ok">حسناً</button>
+      <button type="button" id="confirmCancel" class="confirm-cancel">إلغاء</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let toastTimer;
+
+const DATABASE_KEY = "myAccountDatabaseV1";
+
+function getDatabase() {
+  const saved = localStorage.getItem(DATABASE_KEY);
+  if (!saved) return { version: 1, branches: {} };
+
+  const database = JSON.parse(saved);
+  if (!database.branches) database.branches = {};
+  return database;
+}
+
+function saveDatabase(database) {
+  localStorage.setItem(DATABASE_KEY, JSON.stringify(database));
+}
+
+function ensureBranchDatabase(branch) {
+  if (!branch || !branch.code) return false;
+
+  const database = getDatabase();
+  const code = branch.code;
+
+  if (!database.branches[code]) {
+    database.branches[code] = {
+      branch: branch,
+      sales: [],
+      purchases: [],
+      inventory: [],
+      customers: [],
+      suppliers: [],
+      accounts: [],
+      expenses: []
+    };
+  } else {
+    database.branches[code].branch = branch;
+
+    ["sales", "purchases", "inventory", "customers", "suppliers", "accounts", "expenses"]
+      .forEach(function(key) {
+        if (!Array.isArray(database.branches[code][key])) {
+          database.branches[code][key] = [];
+        }
+      });
+  }
+
+  saveDatabase(database);
+  return true;
+}
+
+function moveBranchDatabase(oldCode, branch) {
+  const database = getDatabase();
+  const oldData = database.branches[oldCode];
+
+  if (oldData) {
+    delete database.branches[oldCode];
+    oldData.branch = branch;
+    database.branches[branch.code] = oldData;
+  } else if (!database.branches[branch.code]) {
+    database.branches[branch.code] = {
+      branch: branch,
+      sales: [],
+      purchases: [],
+      inventory: [],
+      customers: [],
+      suppliers: [],
+      accounts: [],
+      expenses: []
+    };
+  }
+
+  saveDatabase(database);
+}
+
+function getActiveBranchData() {
+  const saved = localStorage.getItem("myAccountActiveBranch");
+  if (!saved) return null;
+
+  const branch = JSON.parse(saved);
+  const database = getDatabase();
+  return database.branches[branch.code] || null;
+}
+
+function getBranchCollection(collection) {
+  const allowed = [
+    "sales", "purchases", "inventory", "customers", "suppliers", "accounts", "expenses"
+  ];
+
+  if (!allowed.includes(collection)) return [];
+
+  const data = getActiveBranchData();
+  if (!data) return [];
+
+  return data[collection] || [];
+}
+
+function saveBranchCollection(collection, records) {
+  const allowed = [
+    "sales", "purchases", "inventory", "customers", "suppliers", "accounts", "expenses"
+  ];
+
+  if (!allowed.includes(collection) || !Array.isArray(records)) {
+    notifyUser("نوع البيانات غير صحيح", true);
+    return false;
+  }
+
+  const saved = localStorage.getItem("myAccountActiveBranch");
+  if (!saved) {
+    notifyUser("اختر فرعاً أولاً", true);
+    return false;
+  }
+
+  try {
+    const branch = JSON.parse(saved);
+    ensureBranchDatabase(branch);
+
+    const database = getDatabase();
+    database.branches[branch.code][collection] = records;
+    saveDatabase(database);
+    return true;
+  } catch (error) {
+    notifyUser("تعذر حفظ بيانات الفرع", true);
+    return false;
+  }
+}
+
+function initializeDatabase() {
+  getBranches().forEach(function(branch) {
+    ensureBranchDatabase(branch);
+  });
+
+  const activeSaved = localStorage.getItem("myAccountActiveBranch");
+  if (activeSaved) {
+    ensureBranchDatabase(JSON.parse(activeSaved));
+  }
+}
+
+function notifyUser(message, error = false) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.toggle("error", error);
+  toast.classList.add("show");
+
+  if (navigator.vibrate) navigator.vibrate(35);
+  clearTimeout(toastTimer);
+
+  toastTimer = setTimeout(function() {
+    toast.classList.remove("show");
+  }, 2500);
+}
+
+function showMessage(message) {
+  notifyUser(message);
+}
+
+function updateActiveBranchDisplay() {
+  const display = document.getElementById("activeBranchDisplay");
+
+  try {
+    const saved = localStorage.getItem("myAccountActiveBranch");
+
+    if (!saved) {
+      display.textContent = "الفرع النشط: لم يتم اختيار فرع";
+      return;
+    }
+
+    const branch = JSON.parse(saved);
+    display.textContent =
+      "الفرع النشط: " + (branch.name || "غير محدد") +
+      " | الرمز: " + (branch.code || "غير محدد") +
+      " | قاعدة البيانات: جاهزة";
+  } catch (error) {
+    display.textContent = "الفرع النشط: تعذر قراءة البيانات";
+  }
+}
+
+function setReportNavigation(activeId) {
+  const nav = document.getElementById("reportNav");
+  if (!nav) return;
+  nav.classList.remove("hidden");
+  nav.querySelectorAll("button[data-report]").forEach(function(button) {
+    const active = button.getAttribute("data-report") === activeId;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+}
+
+function hideReportNavigation() {
+  const nav = document.getElementById("reportNav");
+  if (nav) nav.classList.add("hidden");
+}
+
+function hideAll() {
+  ["dashboard", "settings", "branches", "sales", "salesReport", "purchasesReport", "profitReport", "inventoryReport", "customerAccountsReport", "supplierAccountsReport", "expenses"].forEach(function(id) {
+    document.getElementById(id).classList.add("hidden");
+  });
+}
+
+function goHome() {
+  hideReportNavigation();
+  hideAll();
+  document.getElementById("dashboard").classList.remove("hidden");
+  updateActiveBranchDisplay();
+}
+
+function openSettings() {
+  hideAll();
+  document.getElementById("settings").classList.remove("hidden");
+  loadSettings();
+}
+
+function openBranches() {
+  hideAll();
+  document.getElementById("branches").classList.remove("hidden");
+  displayBranches();
+}
+
+function saveSettings() {
+  const data = {
+    company: document.getElementById("company").value,
+    manager: document.getElementById("manager").value,
+    phone: document.getElementById("phone").value,
+    address: document.getElementById("address").value,
+    currency: document.getElementById("currency").value
+  };
+
+  try {
+    localStorage.setItem("myAccountSettings", JSON.stringify(data));
+    document.getElementById("message").textContent =
+      "تم حفظ بيانات الشركة بنجاح";
+    notifyUser("تم حفظ بيانات الشركة بنجاح");
+    document.getElementById("saleCurrency").textContent = data.currency;
+  } catch (error) {
+    notifyUser("تعذر حفظ البيانات", true);
+  }
+}
+
+function loadSettings() {
+  try {
+    const saved = localStorage.getItem("myAccountSettings");
+    if (!saved) return;
+
+    const data = JSON.parse(saved);
+    document.getElementById("company").value = data.company || "";
+    document.getElementById("manager").value = data.manager || "";
+    document.getElementById("phone").value = data.phone || "";
+    document.getElementById("address").value = data.address || "";
+    document.getElementById("currency").value = data.currency || "YER";
+  } catch (error) {
+    notifyUser("تعذر قراءة البيانات المحفوظة", true);
+  }
+}
+
+function getBranches() {
+  try {
+    const saved = localStorage.getItem("myAccountBranches");
+    const branches = JSON.parse(saved || "[]");
+    return Array.isArray(branches) ? branches : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function addBranch() {
+  const name = document.getElementById("branchName").value.trim();
+  const code = document.getElementById("branchCode").value.trim();
+  const address = document.getElementById("branchAddress").value.trim();
+  const manager = document.getElementById("branchManager").value.trim();
+
+  if (!name || !code) {
+    notifyUser("أدخل اسم الفرع ورمزه أولاً", true);
+    return;
+  }
+
+  const branches = getBranches();
+
+  if (branches.some(branch => branch.code === code)) {
+    notifyUser("رمز الفرع مستخدم مسبقاً", true);
+    return;
+  }
+
+  const newBranch = { name, code, address, manager };
+
+  try {
+    ensureBranchDatabase(newBranch);
+    branches.push(newBranch);
+    localStorage.setItem("myAccountBranches", JSON.stringify(branches));
+
+    document.getElementById("branchName").value = "";
+    document.getElementById("branchCode").value = "";
+    document.getElementById("branchAddress").value = "";
+    document.getElementById("branchManager").value = "";
+
+    displayBranches();
+    notifyUser("تمت إضافة الفرع وتجهيز قاعدة بياناته");
+  } catch (error) {
+    notifyUser("تعذر حفظ الفرع", true);
+  }
+}
+
+function displayBranches() {
+  const list = document.getElementById("branchesList");
+  const branches = getBranches();
+  list.innerHTML = "";
+
+  if (branches.length === 0) {
+    list.textContent = "لا توجد فروع مسجلة حالياً";
+    return;
+  }
+
+  branches.forEach(function(branch, index) {
+    const item = document.createElement("div");
+    item.className = "branch-item";
+
+    const details = document.createElement("div");
+    details.textContent =
+      "اسم الفرع: " + branch.name +
+      " | الرمز: " + branch.code +
+      " | العنوان: " + (branch.address || "غير محدد") +
+      " | المدير: " + (branch.manager || "غير محدد");
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "تعديل الفرع";
+    editButton.onclick = function() { editBranch(index); };
+
+    const selectButton = document.createElement("button");
+    selectButton.textContent = "اختيار الفرع";
+    selectButton.onclick = function() { selectBranch(index); };
+
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "حذف الفرع";
+    deleteButton.onclick = function() { deleteBranch(index); };
+
+    item.appendChild(details);
+    item.appendChild(editButton);
+    item.appendChild(selectButton);
+    item.appendChild(deleteButton);
+    list.appendChild(item);
+  });
+}
+
+function selectBranch(index) {
+  const branches = getBranches();
+  if (index < 0 || index >= branches.length) return;
+
+  const branch = branches[index];
+
+  try {
+    ensureBranchDatabase(branch);
+    localStorage.setItem("myAccountActiveBranch", JSON.stringify(branch));
+    updateActiveBranchDisplay();
+    notifyUser("تم اختيار الفرع وتجهيز قاعدة بياناته");
+  } catch (error) {
+    notifyUser("تعذر اختيار الفرع", true);
+  }
+}
+
+function editBranch(index) {
+  const branches = getBranches();
+  if (index < 0 || index >= branches.length) return;
+
+  const branch = branches[index];
+  const oldCode = branch.code;
+
+  const newName = prompt("أدخل اسم الفرع:", branch.name);
+  if (newName === null || newName.trim() === "") return;
+
+  const newCode = prompt("أدخل رمز الفرع:", branch.code);
+  if (newCode === null || newCode.trim() === "") return;
+
+  const newAddress = prompt("أدخل عنوان الفرع:", branch.address || "");
+  if (newAddress === null) return;
+
+  const newManager = prompt("أدخل اسم مدير الفرع:", branch.manager || "");
+  if (newManager === null) return;
+
+  const cleanCode = newCode.trim();
+
+  if (branches.some(function(item, i) {
+    return i !== index && item.code === cleanCode;
+  })) {
+    notifyUser("رمز الفرع مستخدم مسبقاً", true);
+    return;
+  }
+
+  branch.name = newName.trim();
+  branch.code = cleanCode;
+  branch.address = newAddress.trim();
+  branch.manager = newManager.trim();
+
+  try {
+    moveBranchDatabase(oldCode, branch);
+    localStorage.setItem("myAccountBranches", JSON.stringify(branches));
+
+    const active = localStorage.getItem("myAccountActiveBranch");
+
+    if (active) {
+      const activeBranch = JSON.parse(active);
+      if (activeBranch.code === oldCode) {
+        localStorage.setItem("myAccountActiveBranch", JSON.stringify(branch));
+      }
+    }
+
+    updateActiveBranchDisplay();
+    displayBranches();
+    notifyUser("تم تعديل بيانات الفرع بنجاح");
+  } catch (error) {
+    notifyUser("تعذر تعديل بيانات الفرع", true);
+  }
+}
+
+function showArabicConfirm(message) {
+  return new Promise(resolve => {
+    const overlay = document.getElementById("confirmOverlay");
+    const messageBox = document.getElementById("confirmMessage");
+    const okButton = document.getElementById("confirmOk");
+    const cancelButton = document.getElementById("confirmCancel");
+    messageBox.textContent = message;
+    overlay.classList.add("show");
+    const finish = result => {
+      overlay.classList.remove("show");
+      okButton.removeEventListener("click", onOk);
+      cancelButton.removeEventListener("click", onCancel);
+      overlay.removeEventListener("click", onBackdrop);
+      resolve(result);
+    };
+    const onOk = () => finish(true);
+    const onCancel = () => finish(false);
+    const onBackdrop = event => { if (event.target === overlay) finish(false); };
+    okButton.addEventListener("click", onOk);
+    cancelButton.addEventListener("click", onCancel);
+    overlay.addEventListener("click", onBackdrop);
+  });
+}
+
+async function deleteBranch(index) {
+  const branches = getBranches();
+  if (index < 0 || index >= branches.length) return;
+  if (!await showArabicConfirm("هل تريد حذف هذا الفرع؟")) return;
+
+  const deletedBranch = branches[index];
+  branches.splice(index, 1);
+
+  try {
+    localStorage.setItem("myAccountBranches", JSON.stringify(branches));
+
+    const active = localStorage.getItem("myAccountActiveBranch");
+
+    if (active) {
+      const activeBranch = JSON.parse(active);
+      if (activeBranch.code === deletedBranch.code) {
+        localStorage.removeItem("myAccountActiveBranch");
+      }
+    }
+
+    updateActiveBranchDisplay();
+    displayBranches();
+    notifyUser("تم حذف الفرع من القائمة مع الاحتفاظ ببياناته");
+  } catch (error) {
+    notifyUser("تعذر حذف الفرع", true);
+  }
+}
+
+/* المبيعات والدفع */
+
+function getCurrency() {
+  try {
+    const saved = localStorage.getItem("myAccountSettings");
+    if (!saved) return "YER";
+    return JSON.parse(saved).currency || "YER";
+  } catch (error) {
+    return "YER";
+  }
+}
+
+function createInvoiceNumber() {
+  return "INV-" + Date.now();
+}
+
+function openSales() {
+  const active = localStorage.getItem("myAccountActiveBranch");
+
+  if (!active) {
+    notifyUser("اختر الفرع أولاً قبل تسجيل المبيعات", true);
+    return;
+  }
+
+  hideAll();
+  document.getElementById("sales").classList.remove("hidden");
+  document.getElementById("saleCurrency").textContent = getCurrency();
+
+  if (!document.getElementById("invoiceNumber").value) {
+    document.getElementById("invoiceNumber").value = createInvoiceNumber();
+  }
+
+  if (!document.getElementById("saleDate").value) {
+    document.getElementById("saleDate").value =
+      new Date().toISOString().slice(0, 10);
+  }
+
+  calculateTotal();
+  displaySales();
+}
+
+function calculateTotal() {
+  const quantity = Number(document.getElementById("quantity").value) || 0;
+  const price = Number(document.getElementById("unitPrice").value) || 0;
+  const total = quantity * price;
+
+  document.getElementById("saleTotal").textContent =
+    formatMoney(total);
+
+  document.getElementById("saleCurrency").textContent = getCurrency();
+
+  calculatePayment();
+  return total;
+}
+
+function formatMoney(value) {
+  return Number(value || 0).toLocaleString("en-US", {
+    maximumFractionDigits: 2
+  });
+}
+
+/* تقرير المبيعات: يعتمد على فواتير الفرع النشط فقط */
+function openSalesReport() {
+  if (!localStorage.getItem("myAccountActiveBranch")) {
+    notifyUser("اختر الفرع أولاً لعرض التقرير", true);
+    return;
+  }
+  hideAll();
+  document.getElementById("salesReport").classList.remove("hidden");
+  setReportNavigation("salesReport");
+  setSalesReportRange("all");
+}
+
+function setSalesReportRange(range) {
+  const now = new Date();
+  const to = now.toISOString().slice(0, 10);
+  let from = "";
+  if (range === "today") from = to;
+  if (range === "month") from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+  document.getElementById("reportFrom").value = from;
+  document.getElementById("reportTo").value = range === "all" ? "" : to;
+  renderSalesReport();
+}
+
+function renderSalesReport() {
+  const list = document.getElementById("salesReportList");
+  const summary = document.getElementById("salesReportSummary");
+  if (!list || !summary) return;
+  const from = document.getElementById("reportFrom").value;
+  const to = document.getElementById("reportTo").value;
+  if (from && to && from > to) {
+    summary.textContent = "تأكد من صحة الفترة: تاريخ البداية بعد تاريخ النهاية.";
+    list.innerHTML = "";
+    return;
+  }
+  const invoices = getBranchCollection("sales").filter(function (invoice) {
+    const date = String(invoice.date || "").slice(0, 10);
+    return (!from || date >= from) && (!to || date <= to);
+  }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+  const totals = {};
+  invoices.forEach(function (invoice) {
+    const currency = invoice.currency || getCurrency();
+    if (!totals[currency]) totals[currency] = { count: 0, total: 0, paid: 0, remaining: 0 };
+    const row = totals[currency];
+    row.count += 1;
+    row.total += Number(invoice.total || 0);
+    row.paid += invoice.paidAmount === undefined ? 0 : Number(invoice.paidAmount || 0);
+    row.remaining += invoice.remainingAmount === undefined ? Number(invoice.total || 0) : Number(invoice.remainingAmount || 0);
+  });
+  summary.innerHTML = "";
+  const heading = document.createElement("div");
+  heading.className = "total-box";
+  heading.textContent = "عدد الفواتير: " + invoices.length;
+  summary.appendChild(heading);
+  Object.keys(totals).sort().forEach(function (currency) {
+    const t = totals[currency];
+    const box = document.createElement("div");
+    box.className = "branch-item";
+    box.textContent = "العملة: " + currency + " | الإجمالي: " + formatMoney(t.total) + " | المدفوع: " + formatMoney(t.paid) + " | المتبقي: " + formatMoney(t.remaining);
+    summary.appendChild(box);
+  });
+  list.innerHTML = "";
+  if (!invoices.length) {
+    list.textContent = "لا توجد فواتير مبيعات في الفترة المحددة.";
+    return;
+  }
+  invoices.forEach(function (invoice) {
+    const row = document.createElement("div");
+    row.className = "sale-item";
+    const paid = invoice.paidAmount === undefined ? 0 : Number(invoice.paidAmount || 0);
+    const remaining = invoice.remainingAmount === undefined ? Number(invoice.total || 0) : Number(invoice.remainingAmount || 0);
+    row.textContent = "رقم الفاتورة: " + invoice.id + " | التاريخ: " + (invoice.date || "—") + " | العميل: " + (invoice.customer || "—") + " | الإجمالي: " + formatMoney(invoice.total) + " " + (invoice.currency || getCurrency()) + " | المدفوع: " + formatMoney(paid) + " | المتبقي: " + formatMoney(remaining);
+    list.appendChild(row);
+  });
+}
+
+function printSalesReport() {
+  const report = document.getElementById("salesReport");
+  if (!report || report.classList.contains("hidden")) return;
+  window.print();
+}
+
+/* تقرير المشتريات: يعتمد على فواتير الفرع النشط فقط */
+function openPurchasesReport() {
+  if (!localStorage.getItem("myAccountActiveBranch")) {
+    notifyUser("اختر الفرع أولاً لعرض التقرير", true);
+    return;
+  }
+  hideAll();
+  document.getElementById("purchasesReport").classList.remove("hidden");
+  setReportNavigation("purchasesReport");
+  setPurchasesReportRange("all");
+}
+
+function setPurchasesReportRange(range) {
+  const now = new Date();
+  const to = now.toISOString().slice(0, 10);
+  let from = "";
+  if (range === "today") from = to;
+  if (range === "month") from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+  document.getElementById("purchaseReportFrom").value = from;
+  document.getElementById("purchaseReportTo").value = range === "all" ? "" : to;
+  renderPurchasesReport();
+}
+
+function renderPurchasesReport() {
+  const list = document.getElementById("purchasesReportList");
+  const summary = document.getElementById("purchasesReportSummary");
+  if (!list || !summary) return;
+  const from = document.getElementById("purchaseReportFrom").value;
+  const to = document.getElementById("purchaseReportTo").value;
+  if (from && to && from > to) {
+    summary.textContent = "تأكد من صحة الفترة: تاريخ البداية بعد تاريخ النهاية.";
+    list.innerHTML = "";
+    return;
+  }
+  const invoices = getBranchCollection("purchases").filter(function (invoice) {
+    const date = String(invoice.date || "").slice(0, 10);
+    return (!from || date >= from) && (!to || date <= to);
+  }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+  const totals = {};
+  invoices.forEach(function (invoice) {
+    const currency = invoice.currency || getCurrency();
+    if (!totals[currency]) totals[currency] = { count: 0, total: 0, paid: 0, remaining: 0 };
+    const row = totals[currency];
+    row.count += 1;
+    row.total += Number(invoice.total || 0);
+    row.paid += invoice.paidAmount === undefined ? 0 : Number(invoice.paidAmount || 0);
+    row.remaining += invoice.remainingAmount === undefined ? Number(invoice.total || 0) : Number(invoice.remainingAmount || 0);
+  });
+  summary.innerHTML = "";
+  const heading = document.createElement("div");
+  heading.className = "total-box";
+  heading.textContent = "عدد فواتير المشتريات: " + invoices.length;
+  summary.appendChild(heading);
+  Object.keys(totals).sort().forEach(function (currency) {
+    const t = totals[currency];
+    const box = document.createElement("div");
+    box.className = "branch-item";
+    box.textContent = "العملة: " + currency + " | إجمالي المشتريات: " + formatMoney(t.total) + " | المدفوع: " + formatMoney(t.paid) + " | المتبقي: " + formatMoney(t.remaining);
+    summary.appendChild(box);
+  });
+  list.innerHTML = "";
+  if (!invoices.length) {
+    list.textContent = "لا توجد فواتير مشتريات في الفترة المحددة.";
+    return;
+  }
+  invoices.forEach(function (invoice) {
+    const row = document.createElement("div");
+    row.className = "sale-item";
+    const paid = invoice.paidAmount === undefined ? 0 : Number(invoice.paidAmount || 0);
+    const remaining = invoice.remainingAmount === undefined ? Number(invoice.total || 0) : Number(invoice.remainingAmount || 0);
+    row.textContent = "رقم الفاتورة: " + invoice.id + " | التاريخ: " + (invoice.date || "—") + " | المورد: " + (invoice.supplier || "—") + " | الصنف: " + (invoice.item || "—") + " | الكمية: " + Number(invoice.quantity || 0) + " | الإجمالي: " + formatMoney(invoice.total) + " " + (invoice.currency || getCurrency()) + " | المدفوع: " + formatMoney(paid) + " | المتبقي: " + formatMoney(remaining);
+    list.appendChild(row);
+  });
+}
+
+function printPurchasesReport() {
+  const report = document.getElementById("purchasesReport");
+  if (!report || report.classList.contains("hidden")) return;
+  window.print();
+}
+
+/* تقرير الأرباح: مجمل ربح تقديري باستخدام سعر الشراء الحالي للمخزون */
+function openProfitReport() {
+  if (!localStorage.getItem("myAccountActiveBranch")) {
+    notifyUser("اختر الفرع أولاً لعرض التقرير", true);
+    return;
+  }
+  hideAll();
+  document.getElementById("profitReport").classList.remove("hidden");
+  setReportNavigation("profitReport");
+  setProfitReportRange("all");
+}
+
+function setProfitReportRange(range) {
+  const now = new Date();
+  const to = now.toISOString().slice(0, 10);
+  let from = "";
+  if (range === "today") from = to;
+  if (range === "month") from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+  document.getElementById("profitReportFrom").value = from;
+  document.getElementById("profitReportTo").value = range === "all" ? "" : to;
+  renderProfitReport();
+}
+
+function renderProfitReport() {
+  const summary = document.getElementById("profitReportSummary");
+  const list = document.getElementById("profitReportList");
+  if (!summary || !list) return;
+  const from = document.getElementById("profitReportFrom").value;
+  const to = document.getElementById("profitReportTo").value;
+  if (from && to && from > to) {
+    summary.textContent = "تأكد من صحة الفترة: تاريخ البداية بعد تاريخ النهاية.";
+    list.innerHTML = "";
+    return;
+  }
+  const inventory = getBranchCollection("inventory");
+  const sales = getBranchCollection("sales").filter(function (sale) {
+    const date = String(sale.date || "").slice(0, 10);
+    return (!from || date >= from) && (!to || date <= to);
+  }).sort(function (a, b) { return String(b.date || "").localeCompare(String(a.date || "")); });
+  const totals = {};
+  let unavailableCostCount = 0;
+  sales.forEach(function (sale) {
+    const currency = sale.currency || getCurrency();
+    if (!totals[currency]) totals[currency] = { count: 0, revenue: 0, cost: 0, profit: 0, unknown: 0 };
+    const row = totals[currency];
+    const revenue = Number(sale.total || 0);
+    const item = inventory.find(function (stock) {
+      return String(stock.name || "").trim().toLowerCase() === String(sale.item || "").trim().toLowerCase();
+    });
+    row.count += 1;
+    row.revenue += revenue;
+    if (item && Number.isFinite(Number(item.purchasePrice)) && Number(item.purchasePrice) >= 0) {
+      const cost = Number(item.purchasePrice) * Number(sale.quantity || 0);
+      row.cost += cost;
+      row.profit += revenue - cost;
+    } else {
+      row.unknown += 1;
+      unavailableCostCount += 1;
+    }
+  });
+  const expenses = getBranchCollection("expenses").filter(function (expense) {
+    const date = String(expense.date || "").slice(0, 10);
+    return (!from || date >= from) && (!to || date <= to);
+  });
+  expenses.forEach(function (expense) {
+    const currency = expense.currency || getCurrency();
+    if (!totals[currency]) totals[currency] = { count: 0, revenue: 0, cost: 0, profit: 0, unknown: 0 };
+    totals[currency].expenses = (totals[currency].expenses || 0) + Number(expense.amount || 0);
+  });
+  summary.innerHTML = "";
+  const countBox = document.createElement("div");
+  countBox.className = "total-box";
+  countBox.textContent = "عدد فواتير المبيعات: " + sales.length + " | فواتير تعذّر تقدير تكلفتها: " + unavailableCostCount;
+  summary.appendChild(countBox);
+  Object.keys(totals).sort().forEach(function (currency) {
+    const t = totals[currency];
+    const box = document.createElement("div");
+    box.className = "branch-item";
+    const expenseTotal = Number(t.expenses || 0);
+    box.textContent = "العملة: " + currency + " | المبيعات: " + formatMoney(t.revenue) + " | تكلفة تقديرية: " + formatMoney(t.cost) + " | مجمل الربح التقديري: " + formatMoney(t.profit) + " | المصروفات: " + formatMoney(expenseTotal) + " | صافي تقديري بعد المصروفات: " + formatMoney(t.profit - expenseTotal) + " | فواتير بتكلفة غير متاحة: " + t.unknown;
+    summary.appendChild(box);
+  });
+  list.innerHTML = "";
+  const expenseBox = document.createElement("div");
+  expenseBox.className = "branch-item";
+  expenseBox.textContent = "عدد المصروفات خلال الفترة: " + expenses.length + " (تُخصم حسب عملتها في الملخص أعلاه).";
+  list.appendChild(expenseBox);
+  if (!sales.length) { const empty = document.createElement("div"); empty.textContent = "لا توجد فواتير مبيعات في الفترة المحددة."; list.appendChild(empty); return; }
+  sales.forEach(function (sale) {
+    const item = inventory.find(function (stock) {
+      return String(stock.name || "").trim().toLowerCase() === String(sale.item || "").trim().toLowerCase();
+    });
+    const costKnown = item && Number.isFinite(Number(item.purchasePrice)) && Number(item.purchasePrice) >= 0;
+    const cost = costKnown ? Number(item.purchasePrice) * Number(sale.quantity || 0) : null;
+    const row = document.createElement("div");
+    row.className = "sale-item";
+    row.textContent = "فاتورة: " + sale.id + " | التاريخ: " + (sale.date || "—") + " | الصنف: " + (sale.item || "—") + " | الكمية: " + Number(sale.quantity || 0) + " | المبيعات: " + formatMoney(sale.total) + " " + (sale.currency || getCurrency()) + " | التكلفة التقديرية: " + (costKnown ? formatMoney(cost) : "غير متاحة") + " | مجمل الربح التقديري: " + (costKnown ? formatMoney(Number(sale.total || 0) - cost) : "غير متاح");
+    list.appendChild(row);
+  });
+}
+
+function printProfitReport() {
+  const report = document.getElementById("profitReport");
+  if (!report || report.classList.contains("hidden")) return;
+  window.print();
+}
+
+
+/* تقرير حسابات العملاء: يعتمد على فواتير المبيعات للفرع النشط */
+function openCustomerAccountsReport() {
+  if (!localStorage.getItem("myAccountActiveBranch")) {
+    notifyUser("اختر الفرع أولاً لعرض التقرير", true);
+    return;
+  }
+  hideAll();
+  document.getElementById("customerAccountsReport").classList.remove("hidden");
+  setReportNavigation("customerAccountsReport");
+  setCustomerReportRange("all");
+}
+
+function setCustomerReportRange(range) {
+  const now = new Date();
+  const to = now.toISOString().slice(0, 10);
+  let from = "";
+  if (range === "today") from = to;
+  if (range === "month") from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+  document.getElementById("customerReportFrom").value = from;
+  document.getElementById("customerReportTo").value = range === "all" ? "" : to;
+  renderCustomerAccountsReport();
+}
+
+function renderCustomerAccountsReport() {
+  const summary = document.getElementById("customerAccountsSummary");
+  const list = document.getElementById("customerAccountsList");
+  const details = document.getElementById("customerAccountsDetails");
+  if (!summary || !list || !details) return;
+  const from = document.getElementById("customerReportFrom").value;
+  const to = document.getElementById("customerReportTo").value;
+  if (from && to && from > to) {
+    summary.textContent = "تأكد من صحة الفترة: تاريخ البداية بعد تاريخ النهاية.";
+    list.innerHTML = ""; details.innerHTML = ""; return;
+  }
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const num = value => { const n = Number(value); return Number.isFinite(n) ? n : 0; };
+  const invoices = getBranchCollection("sales").filter(inv => {
+    const date = String(inv.date || "").slice(0,10);
+    return (!from || date >= from) && (!to || date <= to);
+  });
+  const customers = getBranchCollection("customers");
+  const names = new Map();
+  customers.forEach(c => { if (String(c.name || "").trim()) names.set(String(c.name).trim().toLowerCase(), String(c.name).trim()); });
+  invoices.forEach(inv => { if (String(inv.customer || "").trim()) names.set(String(inv.customer).trim().toLowerCase(), String(inv.customer).trim()); });
+  const totals = {};
+  const byCustomer = [];
+  Array.from(names.values()).sort((a,b)=>a.localeCompare(b,"ar")).forEach(name => {
+    const rows = invoices.filter(inv => String(inv.customer || "").trim().toLowerCase() === name.toLowerCase());
+    const currencies = {};
+    rows.forEach(inv => {
+      const cur = inv.currency || getCurrency();
+      if (!currencies[cur]) currencies[cur] = {count:0,total:0,paid:0,remaining:0};
+      const t = currencies[cur];
+      t.count++;
+      t.total += num(inv.total);
+      t.paid += num(inv.paidAmount);
+      t.remaining += inv.remainingAmount === undefined ? Math.max(0,num(inv.total)-num(inv.paidAmount)) : num(inv.remainingAmount);
+      if (!totals[cur]) totals[cur] = {count:0,total:0,paid:0,remaining:0};
+      totals[cur].count++; totals[cur].total += num(inv.total); totals[cur].paid += num(inv.paidAmount);
+      totals[cur].remaining += inv.remainingAmount === undefined ? Math.max(0,num(inv.total)-num(inv.paidAmount)) : num(inv.remainingAmount);
+    });
+    byCustomer.push({name,rows,currencies});
+  });
+  summary.innerHTML = `<div class="total-box">عدد العملاء: ${byCustomer.length} | عدد الفواتير: ${invoices.length}</div>` +
+    Object.keys(totals).sort().map(cur => { const t=totals[cur]; return `<div class="branch-item">العملة: ${safe(cur)} | إجمالي الفواتير: ${num(t.total).toLocaleString("en-US")} | المدفوع: ${num(t.paid).toLocaleString("en-US")} | المستحق: ${num(t.remaining).toLocaleString("en-US")}</div>`; }).join("");
+  list.innerHTML = byCustomer.map(c => {
+    const sums = Object.keys(c.currencies).sort().map(cur => { const t=c.currencies[cur]; return `<div class="line">${safe(cur)}: الفواتير ${t.count} | الإجمالي ${num(t.total).toLocaleString("en-US")} | المدفوع ${num(t.paid).toLocaleString("en-US")} | المتبقي ${num(t.remaining).toLocaleString("en-US")}</div>`; }).join("");
+    return `<div class="branch-item"><strong>${safe(c.name)}</strong>${sums || '<div class="line">لا توجد فواتير خلال الفترة.</div>'}</div>`;
+  }).join("") || '<div class="branch-item">لا توجد بيانات عملاء.</div>';
+  details.innerHTML = byCustomer.map(c => {
+    if (!c.rows.length) return "";
+    const rows = c.rows.slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))).map(inv => {
+      const paid=num(inv.paidAmount), remaining=inv.remainingAmount===undefined?Math.max(0,num(inv.total)-paid):num(inv.remainingAmount);
+      return `<div class="line">التاريخ: ${safe(inv.date || "—")} | رقم الفاتورة: ${safe(inv.id || "—")} | الإجمالي: ${num(inv.total).toLocaleString("en-US")} ${safe(inv.currency || getCurrency())} | المدفوع: ${paid.toLocaleString("en-US")} | المتبقي: ${remaining.toLocaleString("en-US")}</div>`;
+    }).join("");
+    return `<div class="panel" style="margin-top:12px"><strong>كشف حساب: ${safe(c.name)}</strong>${rows}</div>`;
+  }).join("") || '<div class="branch-item">لا توجد فواتير مبيعات في الفترة المحددة.</div>';
+}
+
+function printCustomerAccountsReport() {
+  const report = document.getElementById("customerAccountsReport");
+  if (!report || report.classList.contains("hidden")) return;
+  window.print();
+}
+
+
+/* تقرير حسابات الموردين: يعتمد على فواتير المشتريات للفرع النشط */
+function openSupplierAccountsReport() {
+  if (!localStorage.getItem("myAccountActiveBranch")) {
+    notifyUser("اختر الفرع أولاً لعرض التقرير", true);
+    return;
+  }
+  hideAll();
+  document.getElementById("supplierAccountsReport").classList.remove("hidden");
+  setReportNavigation("supplierAccountsReport");
+  setSupplierReportRange("all");
+}
+
+function setSupplierReportRange(range) {
+  const now = new Date();
+  const to = now.toISOString().slice(0, 10);
+  let from = "";
+  if (range === "today") from = to;
+  if (range === "month") from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+  document.getElementById("supplierReportFrom").value = from;
+  document.getElementById("supplierReportTo").value = range === "all" ? "" : to;
+  renderSupplierAccountsReport();
+}
+
+function renderSupplierAccountsReport() {
+  const summary = document.getElementById("supplierAccountsSummary");
+  const list = document.getElementById("supplierAccountsList");
+  const details = document.getElementById("supplierAccountsDetails");
+  if (!summary || !list || !details) return;
+  const from = document.getElementById("supplierReportFrom").value;
+  const to = document.getElementById("supplierReportTo").value;
+  if (from && to && from > to) {
+    summary.textContent = "تأكد من صحة الفترة: تاريخ البداية بعد تاريخ النهاية.";
+    list.innerHTML = ""; details.innerHTML = ""; return;
+  }
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const num = value => { const n = Number(value); return Number.isFinite(n) ? n : 0; };
+  const invoices = getBranchCollection("purchases").filter(inv => {
+    const date = String(inv.date || "").slice(0,10);
+    return (!from || date >= from) && (!to || date <= to);
+  });
+  const suppliers = getBranchCollection("suppliers");
+  const names = new Map();
+  suppliers.forEach(s => { if (String(s.name || "").trim()) names.set(String(s.name).trim().toLowerCase(), String(s.name).trim()); });
+  invoices.forEach(inv => { if (String(inv.supplier || "").trim()) names.set(String(inv.supplier).trim().toLowerCase(), String(inv.supplier).trim()); });
+  const totals = {};
+  const bySupplier = [];
+  Array.from(names.values()).sort((a,b)=>a.localeCompare(b,"ar")).forEach(name => {
+    const rows = invoices.filter(inv => String(inv.supplier || "").trim().toLowerCase() === name.toLowerCase());
+    const currencies = {};
+    rows.forEach(inv => {
+      const cur = inv.currency || getCurrency();
+      if (!currencies[cur]) currencies[cur] = {count:0,total:0,paid:0,remaining:0};
+      const t = currencies[cur];
+      t.count++; t.total += num(inv.total); t.paid += num(inv.paidAmount);
+      t.remaining += inv.remainingAmount === undefined ? Math.max(0,num(inv.total)-num(inv.paidAmount)) : num(inv.remainingAmount);
+      if (!totals[cur]) totals[cur] = {count:0,total:0,paid:0,remaining:0};
+      totals[cur].count++; totals[cur].total += num(inv.total); totals[cur].paid += num(inv.paidAmount);
+      totals[cur].remaining += inv.remainingAmount === undefined ? Math.max(0,num(inv.total)-num(inv.paidAmount)) : num(inv.remainingAmount);
+    });
+    bySupplier.push({name,rows,currencies});
+  });
+  summary.innerHTML = `<div class="total-box">عدد الموردين: ${bySupplier.length} | عدد فواتير المشتريات: ${invoices.length}</div>` +
+    Object.keys(totals).sort().map(cur => { const t=totals[cur]; return `<div class="branch-item">العملة: ${safe(cur)} | إجمالي المشتريات: ${num(t.total).toLocaleString("en-US")} | المدفوع: ${num(t.paid).toLocaleString("en-US")} | المستحق للموردين: ${num(t.remaining).toLocaleString("en-US")}</div>`; }).join("");
+  list.innerHTML = bySupplier.map(s => {
+    const sums = Object.keys(s.currencies).sort().map(cur => { const t=s.currencies[cur]; return `<div class="line">${safe(cur)}: الفواتير ${t.count} | الإجمالي ${num(t.total).toLocaleString("en-US")} | المدفوع ${num(t.paid).toLocaleString("en-US")} | المتبقي ${num(t.remaining).toLocaleString("en-US")}</div>`; }).join("");
+    return `<div class="branch-item"><strong>${safe(s.name)}</strong>${sums || '<div class="line">لا توجد فواتير خلال الفترة.</div>'}<div class="actions"><button type="button" data-supplier-name="${safe(s.name)}" onclick="showSupplierStatement(this)">عرض كشف الحساب</button></div></div>`;
+  }).join("") || '<div class="branch-item">لا توجد بيانات موردين.</div>';
+  const selected = window.selectedSupplierStatement;
+  const shown = selected ? bySupplier.filter(s => s.name === selected) : [];
+  details.innerHTML = shown.map(s => {
+    if (!s.rows.length) return `<div class="branch-item">لا توجد فواتير للمورد ${safe(s.name)} في الفترة المحددة.</div>`;
+    const rows = s.rows.slice().sort((a,b)=>String(a.date||"").localeCompare(String(b.date||""))).map(inv => {
+      const paid=num(inv.paidAmount), remaining=inv.remainingAmount===undefined?Math.max(0,num(inv.total)-paid):num(inv.remainingAmount);
+      return `<div class="line">التاريخ: ${safe(inv.date || "—")} | رقم الفاتورة: ${safe(inv.id || "—")} | الإجمالي: ${num(inv.total).toLocaleString("en-US")} ${safe(inv.currency || getCurrency())} | المدفوع: ${paid.toLocaleString("en-US")} | المتبقي: ${remaining.toLocaleString("en-US")}</div>`;
+    }).join("");
+    return `<div class="panel" style="margin-top:12px"><strong>كشف حساب: ${safe(s.name)}</strong>${rows}<div class="actions"><button type="button" class="print-button" onclick="printSupplierStatement()">طباعة كشف الحساب</button></div></div>`;
+  }).join("") || '<div class="branch-item">اضغط على اسم المورد ثم «عرض كشف الحساب» لعرض فواتيره.</div>';
+}
+
+function showSupplierStatement(name) {
+  // يستقبل الزر نفسه لتجنب كسر onclick عند وجود علامات اقتباس في اسم المورد.
+  const selectedName = String(name && name.dataset ? name.dataset.supplierName : (name || "")).trim();
+  window.selectedSupplierStatement = selectedName;
+  renderSupplierAccountsReport();
+  const details = document.getElementById("supplierAccountsDetails");
+  if (!details) return;
+  // أعد بناء الكشف مباشرة لضمان ظهوره بعد الضغط حتى لو تعذر تحديث التقرير العام.
+  const from = document.getElementById("supplierReportFrom")?.value || "";
+  const to = document.getElementById("supplierReportTo")?.value || "";
+  const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const number = value => { const n = Number(value); return Number.isFinite(n) ? n : 0; };
+  const rows = getBranchCollection("purchases").filter(inv => {
+    const supplier = String(inv.supplier || "").trim();
+    const date = String(inv.date || "").slice(0,10);
+    return supplier.toLowerCase() === selectedName.toLowerCase() && (!from || date >= from) && (!to || date <= to);
+  }).sort((a,b) => String(a.date || "").localeCompare(String(b.date || "")));
+  if (!rows.length) {
+    details.innerHTML = `<div class="panel" style="margin-top:12px"><strong>كشف حساب: ${esc(selectedName)}</strong><p>لا توجد فواتير لهذا المورد في الفترة المحددة.</p></div>`;
+  } else {
+    const lines = rows.map(inv => {
+      const paid = number(inv.paidAmount);
+      const remaining = inv.remainingAmount === undefined ? Math.max(0, number(inv.total)-paid) : number(inv.remainingAmount);
+      return `<div class="line">التاريخ: ${esc(inv.date || "—")} | رقم الفاتورة: ${esc(inv.id || "—")} | الإجمالي: ${number(inv.total).toLocaleString("en-US")} ${esc(inv.currency || getCurrency())} | المدفوع: ${paid.toLocaleString("en-US")} | المتبقي: ${remaining.toLocaleString("en-US")}</div>`;
+    }).join("");
+    details.innerHTML = `<div class="panel" style="margin-top:12px"><strong>كشف حساب: ${esc(selectedName)}</strong>${lines}<div class="actions"><button type="button" class="print-button" onclick="printSupplierStatement()">طباعة كشف الحساب</button></div></div>`;
+  }
+  details.scrollIntoView({behavior:"smooth", block:"start"});
+}
+
+function printSupplierStatement() {
+  const report = document.getElementById("supplierAccountsReport");
+  if (!report || report.classList.contains("hidden")) return;
+  window.print();
+}
+
+function printSupplierAccountsReport() {
+  const report = document.getElementById("supplierAccountsReport");
+  if (!report || report.classList.contains("hidden")) return;
+  window.print();
+}
+
+/* تقرير المخزون: الأرصدة الحالية وحركات الأصناف للفرع النشط */
+function openInventoryReport() {
+  if (!localStorage.getItem("myAccountActiveBranch")) {
+    notifyUser("اختر الفرع أولاً لعرض التقرير", true);
+    return;
+  }
+  hideAll();
+  document.getElementById("inventoryReport").classList.remove("hidden");
+  setReportNavigation("inventoryReport");
+  setInventoryReportRange("all");
+}
+
+function setInventoryReportRange(range) {
+  const now = new Date();
+  const to = now.toISOString().slice(0, 10);
+  let from = "";
+  if (range === "today") from = to;
+  if (range === "month") from = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
+  document.getElementById("inventoryReportFrom").value = from;
+  document.getElementById("inventoryReportTo").value = range === "all" ? "" : to;
+  renderInventoryReport();
+}
+
+function renderInventoryReport() {
+  const summary = document.getElementById("inventoryReportSummary");
+  const itemList = document.getElementById("inventoryReportItems");
+  const movementList = document.getElementById("inventoryReportMovements");
+  if (!summary || !itemList || !movementList) return;
+  const from = document.getElementById("inventoryReportFrom").value;
+  const to = document.getElementById("inventoryReportTo").value;
+  if (from && to && from > to) {
+    summary.textContent = "تأكد من صحة الفترة: تاريخ البداية بعد تاريخ النهاية.";
+    itemList.innerHTML = ""; movementList.innerHTML = ""; return;
+  }
+  const items = getBranchCollection("inventory");
+  const safe = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const num = value => { const n = Number(value); return Number.isFinite(n) ? n : 0; };
+  const low = items.filter(item => num(item.quantity) > 0 && num(item.quantity) <= num(item.minQuantity));
+  const out = items.filter(item => num(item.quantity) <= 0);
+  const totals = {};
+  items.forEach(item => {
+    const cur = item.currency || getCurrency();
+    if (!totals[cur]) totals[cur] = {qty:0,value:0};
+    totals[cur].qty += num(item.quantity);
+    totals[cur].value += num(item.quantity) * num(item.purchasePrice);
+  });
+  summary.innerHTML = `<div class="total-box">عدد الأصناف: ${items.length} | أصناف منخفضة: ${low.length} | أصناف نافدة: ${out.length}</div>` +
+    Object.keys(totals).sort().map(cur => `<div class="branch-item">العملة: ${safe(cur)} | مجموع الكميات: ${totals[cur].qty} | قيمة المخزون بسعر الشراء المسجل: ${num(totals[cur].value).toLocaleString("en-US",{maximumFractionDigits:2})}</div>`).join("");
+  if (!items.length) itemList.innerHTML = '<div class="branch-item">لا توجد أصناف مسجلة.</div>';
+  else itemList.innerHTML = items.map(item => {
+    const q = num(item.quantity), min = num(item.minQuantity);
+    const status = q <= 0 ? "نافد" : q <= min ? "منخفض" : "جيد";
+    return `<div class="branch-item"><strong>${safe(item.name)}</strong><br>الكود: ${safe(item.code)} | الرصيد: ${q} ${safe(item.unit || "قطعة")}<br>سعر الشراء: ${num(item.purchasePrice).toLocaleString("en-US",{maximumFractionDigits:2})} ${safe(item.currency || getCurrency())}<br>قيمة الرصيد: ${(q*num(item.purchasePrice)).toLocaleString("en-US",{maximumFractionDigits:2})} ${safe(item.currency || getCurrency())}<br>حد التنبيه: ${min} | الحالة: ${status}</div>`;
+  }).join("");
+  const movements = [];
+  items.forEach(item => (Array.isArray(item.movements) ? item.movements : []).forEach(m => {
+    const date = String(m.date || "").slice(0,10);
+    if ((!from || date >= from) && (!to || date <= to)) movements.push({item, movement:m});
+  }));
+  movements.sort((a,b) => String(b.movement.date || "").localeCompare(String(a.movement.date || "")));
+  if (!movements.length) movementList.innerHTML = '<div class="branch-item">لا توجد حركات مخزون مسجلة في الفترة المحددة.</div>';
+  else movementList.innerHTML = movements.map(({item,movement:m}) => {
+    const kind = m.type === "in" ? "إضافة" : m.type === "out" ? "صرف" : "رصيد افتتاحي";
+    return `<div class="branch-item">${safe(m.date || "—")} | ${safe(item.name)} | ${kind}: ${num(m.quantity)} ${safe(item.unit || "قطعة")} | ${safe(m.note || "")}</div>`;
+  }).join("");
+}
+
+function printInventoryReport() {
+  const report = document.getElementById("inventoryReport");
+  if (!report || report.classList.contains("hidden")) return;
+  window.print();
+}
+
+/* إدارة مصروفات الفرع النشط */
+function openExpenses() {
+  if (!localStorage.getItem("myAccountActiveBranch")) {
+    notifyUser("اختر الفرع أولاً لإدارة المصروفات", true); return;
+  }
+  hideAll();
+  document.getElementById("expenses").classList.remove("hidden");
+  setReportNavigation("expenses");
+  document.getElementById("expenseCurrency").value = getCurrency();
+  if (!document.getElementById("expenseDate").value) document.getElementById("expenseDate").value = new Date().toISOString().slice(0,10);
+  renderExpenses();
+}
+function clearExpenseForm() {
+  ["expenseEditId","expenseDescription","expenseAmount"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("expenseDate").value = new Date().toISOString().slice(0,10);
+  document.getElementById("expenseCategory").value = "إيجار";
+  document.getElementById("expenseCurrency").value = getCurrency();
+  document.getElementById("expenseMessage").textContent = "";
+}
+async function saveExpense() {
+  const date = document.getElementById("expenseDate").value;
+  const category = document.getElementById("expenseCategory").value;
+  const description = document.getElementById("expenseDescription").value.trim();
+  const amount = Number(document.getElementById("expenseAmount").value);
+  const currency = document.getElementById("expenseCurrency").value;
+  if (!date || !Number.isFinite(amount) || amount <= 0) { notifyUser("أدخل التاريخ والمبلغ بشكل صحيح", true); return; }
+  const rows = getBranchCollection("expenses").slice();
+  const editId = document.getElementById("expenseEditId").value;
+  if (editId) {
+    const index = rows.findIndex(x => String(x.id) === String(editId));
+    if (index < 0) { notifyUser("لم يتم العثور على المصروف", true); return; }
+    if (!await showArabicConfirm("هل تريد حفظ التعديلات على هذا المصروف؟")) return;
+    rows[index] = {...rows[index], date, category, description, amount, currency, updatedAt: new Date().toISOString()};
+  } else {
+    rows.push({id: "EXP-" + Date.now() + "-" + Math.random().toString(36).slice(2,7), date, category, description, amount, currency, createdAt: new Date().toISOString()});
+  }
+  if (!saveBranchCollection("expenses", rows)) return;
+  clearExpenseForm(); renderExpenses(); notifyUser(editId ? "تم تعديل المصروف" : "تم حفظ المصروف");
+}
+function editExpense(id) {
+  const item = getBranchCollection("expenses").find(x => String(x.id) === String(id));
+  if (!item) { notifyUser("لم يتم العثور على المصروف", true); return; }
+  document.getElementById("expenseEditId").value = item.id;
+  document.getElementById("expenseDate").value = item.date || "";
+  document.getElementById("expenseCategory").value = item.category || "أخرى";
+  document.getElementById("expenseDescription").value = item.description || "";
+  document.getElementById("expenseAmount").value = item.amount || 0;
+  document.getElementById("expenseCurrency").value = item.currency || getCurrency();
+  document.getElementById("expenseMessage").textContent = "تعديل المصروف المحدد";
+  document.getElementById("expenses").scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function deleteExpense(id) {
+  const rows = getBranchCollection("expenses").slice();
+  const item = rows.find(x => String(x.id) === String(id));
+  if (!item) { notifyUser("لم يتم العثور على المصروف", true); return; }
+  if (!await showArabicConfirm("هل تريد حذف هذا المصروف؟ لا يمكن التراجع عن الحذف.")) return;
+  const next = rows.filter(x => String(x.id) !== String(id));
+  if (!saveBranchCollection("expenses", next)) return;
+  if (String(document.getElementById("expenseEditId").value) === String(id)) clearExpenseForm();
+  renderExpenses(); notifyUser("تم حذف المصروف");
+}
+function renderExpenses() {
+  const list = document.getElementById("expensesList"), summary = document.getElementById("expensesSummary");
+  if (!list || !summary) return;
+  const rows = getBranchCollection("expenses").slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+  const totals = {};
+  rows.forEach(x => { const c=x.currency||getCurrency(); totals[c]=(totals[c]||0)+Number(x.amount||0); });
+  summary.innerHTML = '<div class="total-box">عدد المصروفات: '+rows.length+'</div>' + Object.keys(totals).sort().map(c=>'<div class="branch-item">إجمالي '+c+': '+totals[c].toLocaleString("en-US",{maximumFractionDigits:2})+'</div>').join("");
+  const esc = v => String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  list.innerHTML = rows.map(x=>'<div class="branch-item"><strong>'+esc(x.category||"أخرى")+'</strong><br>التاريخ: '+esc(x.date||"—")+'<br>البيان: '+esc(x.description||"—")+'<br>المبلغ: '+Number(x.amount||0).toLocaleString("en-US",{maximumFractionDigits:2})+' '+esc(x.currency||getCurrency())+'<div class="actions"><button type="button" data-expense-action="edit" data-expense-id="'+esc(x.id)+'">تعديل</button><button type="button" class="delete-button" data-expense-action="delete" data-expense-id="'+esc(x.id)+'">حذف</button></div></div>').join("") || '<div class="branch-item">لا توجد مصروفات مسجلة.</div>';
+  list.onclick = function(event) {
+    const button = event.target.closest("button[data-expense-action]");
+    if (!button || !list.contains(button)) return;
+    const id = button.getAttribute("data-expense-id");
+    if (button.getAttribute("data-expense-action") === "edit") editExpense(id);
+    else if (button.getAttribute("data-expense-action") === "delete") deleteExpense(id);
+  };
+}
+
+function paymentMethodChanged() {
+  const method = document.getElementById("paymentMethod").value;
+  const total = calculateTotal();
+
+  if (method === "cash") {
+    document.getElementById("paidAmount").value = total;
+  } else if (method === "credit") {
+    document.getElementById("paidAmount").value = 0;
+  }
+
+  calculatePayment();
+}
+
+function calculatePayment() {
+  const total = calculateTotalWithoutPayment();
+  const method = document.getElementById("paymentMethod").value;
+  const paidInput = document.getElementById("paidAmount");
+
+  let paid = Number(paidInput.value) || 0;
+
+  if (method === "cash") {
+    paid = total;
+    paidInput.value = total;
+  }
+
+  if (method === "credit") {
+    paid = 0;
+    paidInput.value = 0;
+  }
+
+  if (paid < 0) paid = 0;
+  if (paid > total) paid = total;
+
+  const remaining = Math.max(0, total - paid);
+
+  document.getElementById("remainingAmount").value =
+    formatMoney(remaining);
+
+  const status = document.getElementById("paymentStatus");
+  status.classList.remove("paid", "partial", "unpaid");
+
+  if (total > 0 && remaining === 0) {
+    status.textContent = "مدفوعة";
+    status.classList.add("paid");
+  } else if (paid > 0) {
+    status.textContent = "مدفوعة جزئياً";
+    status.classList.add("partial");
+  } else {
+    status.textContent = "غير مدفوعة";
+    status.classList.add("unpaid");
+  }
+
+  return { paid: paid, remaining: remaining };
+}
+
+function calculateTotalWithoutPayment() {
+  const quantity = Number(document.getElementById("quantity").value) || 0;
+  const price = Number(document.getElementById("unitPrice").value) || 0;
+  return quantity * price;
+}
+
+function getPaymentData(total) {
+  const method = document.getElementById("paymentMethod").value;
+  let paid = Number(document.getElementById("paidAmount").value) || 0;
+
+  if (method === "cash") paid = total;
+  if (method === "credit") paid = 0;
+
+  if (paid < 0 || paid > total) return null;
+
+  const remaining = total - paid;
+
+  let status = "unpaid";
+  if (total > 0 && remaining === 0) status = "paid";
+  else if (paid > 0) status = "partial";
+
+  return {
+    paymentMethod: method,
+    paidAmount: paid,
+    remainingAmount: remaining,
+    paymentStatus: status
+  };
+}
+
+function saveSale() {
+  const active = localStorage.getItem("myAccountActiveBranch");
+
+  if (!active) {
+    notifyUser("اختر الفرع أولاً", true);
+    return;
+  }
+
+  const invoiceNumber = document.getElementById("invoiceNumber").value;
+  const date = document.getElementById("saleDate").value;
+  const customer = document.getElementById("customerName").value.trim();
+  const item = document.getElementById("itemName").value.trim();
+  const quantity = Number(document.getElementById("quantity").value);
+  const unitPrice = Number(document.getElementById("unitPrice").value);
+
+  if (!date || !customer || !item ||
+      !Number.isFinite(quantity) || quantity <= 0 ||
+      !Number.isFinite(unitPrice) || unitPrice < 0) {
+    notifyUser("أكمل بيانات الفاتورة بشكل صحيح", true);
+    return;
+  }
+
+  const branch = JSON.parse(active);
+  const total = quantity * unitPrice;
+  const payment = getPaymentData(total);
+
+  if (!payment) {
+    notifyUser("المبلغ المدفوع لا يمكن أن يتجاوز الإجمالي", true);
+    return;
+  }
+
+  const invoice = {
+    id: invoiceNumber,
+    date: date,
+    customer: customer,
+    item: item,
+    quantity: quantity,
+    unitPrice: unitPrice,
+    total: total,
+    currency: getCurrency(),
+    branchCode: branch.code,
+    branchName: branch.name,
+    createdAt: new Date().toISOString(),
+    paymentMethod: payment.paymentMethod,
+    paidAmount: payment.paidAmount,
+    remainingAmount: payment.remainingAmount,
+    paymentStatus: payment.paymentStatus
+  };
+
+  const sales = getBranchCollection("sales");
+
+  if (sales.some(sale => sale.id === invoice.id)) {
+    notifyUser("رقم الفاتورة مستخدم، أنشئ فاتورة جديدة", true);
+    return;
+  }
+
+  // ربط فاتورة البيع بالمخزون: التحقق من الصنف والرصيد قبل الحفظ.
+  const inventoryItems = getBranchCollection("inventory");
+  const matchedItem = inventoryItems.find(function (stockItem) {
+    return String(stockItem.name || "").trim().toLowerCase() === item.trim().toLowerCase();
+  });
+
+  if (!matchedItem) {
+    notifyUser("الصنف غير موجود في المخزون. أضفه أولاً بنفس الاسم", true);
+    document.getElementById("salesMessage").textContent =
+      "يجب تسجيل الصنف في المخزون أولاً وبنفس الاسم.";
+    return;
+  }
+
+  const availableQuantity = Number(matchedItem.quantity || 0);
+  if (availableQuantity < quantity) {
+    notifyUser("الكمية المطلوبة أكبر من الرصيد المتوفر في المخزون", true);
+    document.getElementById("salesMessage").textContent =
+      "الرصيد المتوفر: " + availableQuantity + "، والكمية المطلوبة: " + quantity;
+    return;
+  }
+
+  if (!Array.isArray(matchedItem.movements)) matchedItem.movements = [];
+  if (matchedItem.movements.some(function (movement) {
+    return movement.saleId === invoice.id;
+  })) {
+    notifyUser("هذه الفاتورة خُصمت من المخزون مسبقاً", true);
+    return;
+  }
+
+  matchedItem.quantity = availableQuantity - quantity;
+  matchedItem.movements.push({
+    date: new Date().toISOString(),
+    type: "out",
+    quantity: quantity,
+    note: "صرف من فاتورة مبيعات " + invoice.id + " - العميل: " + customer,
+    saleId: invoice.id
+  });
+
+  // حفظ حركة المخزون قبل تسجيل فاتورة البيع.
+  if (!saveBranchCollection("inventory", inventoryItems)) return;
+
+  sales.push(invoice);
+  if (saveBranchCollection("sales", sales)) {
+    document.getElementById("salesMessage").textContent =
+      "تم حفظ فاتورة المبيعات وخصم الكمية من المخزون بنجاح";
+
+    notifyUser("تم حفظ فاتورة المبيعات وخصم الكمية من المخزون");
+    clearSaleForm();
+    displaySales();
+    if (typeof displayInventory === "function") displayInventory();
+  }
+}
+
+function clearSaleForm() {
+  document.getElementById("invoiceNumber").value = createInvoiceNumber();
+  document.getElementById("saleDate").value =
+    new Date().toISOString().slice(0, 10);
+
+  document.getElementById("customerName").value = "";
+  document.getElementById("itemName").value = "";
+  document.getElementById("quantity").value = "";
+  document.getElementById("unitPrice").value = "";
+
+  document.getElementById("paymentMethod").value = "cash";
+  document.getElementById("paidAmount").value = 0;
+  document.getElementById("remainingAmount").value = "0";
+
+  document.getElementById("saleTotal").textContent = "0";
+  document.getElementById("saleCurrency").textContent = getCurrency();
+  document.getElementById("salesMessage").textContent = "";
+
+  calculatePayment();
+}
+
+function paymentMethodName(method) {
+  if (method === "cash") return "نقداً";
+  if (method === "credit") return "آجل";
+  if (method === "partial") return "جزئي";
+  return "غير محدد";
+}
+
+function paymentStatusName(status) {
+  if (status === "paid") return "مدفوعة";
+  if (status === "partial") return "مدفوعة جزئياً";
+  return "غير مدفوعة";
+}
+
+function displaySales() {
+  const list = document.getElementById("salesList");
+  const sales = getBranchCollection("sales");
+
+  list.innerHTML = "";
+
+  if (sales.length === 0) {
+    list.textContent = "لا توجد فواتير مبيعات لهذا الفرع حالياً";
+    return;
+  }
+
+  sales.slice().reverse().forEach(function(sale) {
+    const item = document.createElement("div");
+    item.className = "sale-item";
+
+    const details = document.createElement("div");
+    details.textContent =
+      "رقم الفاتورة: " + sale.id +
+      " | التاريخ: " + sale.date +
+      " | العميل: " + sale.customer +
+      " | الإجمالي: " + formatMoney(sale.total) + " " + sale.currency;
+
+    const oldInvoice = sale.paidAmount === undefined;
+    const paid = oldInvoice ? 0 : Number(sale.paidAmount);
+    const remaining = oldInvoice
+      ? Number(sale.total || 0)
+      : Number(sale.remainingAmount || 0);
+
+    const status = oldInvoice
+      ? "غير محدد (فاتورة قديمة)"
+      : paymentStatusName(sale.paymentStatus);
+
+    const paymentInfo = document.createElement("div");
+    paymentInfo.textContent =
+      "المدفوع: " + formatMoney(paid) +
+      " | المتبقي: " + formatMoney(remaining) +
+      " | الحالة: " + status;
+
+    const detailButton = document.createElement("button");
+    detailButton.className = "detail-button";
+    detailButton.textContent = "عرض التفاصيل";
+    detailButton.onclick = function() {
+      toggleInvoiceDetails(item, sale);
+    };
+
+    const printButton = document.createElement("button");
+    printButton.className = "print-button";
+    printButton.textContent = "طباعة الفاتورة";
+    printButton.onclick = function() {
+      printInvoice(sale);
+    };
+
+    item.appendChild(details);
+    item.appendChild(paymentInfo);
+    item.appendChild(detailButton);
+    const editButton = document.createElement("button");
+    editButton.className = "detail-button";
+    editButton.textContent = "تعديل الفاتورة";
+    editButton.onclick = function () { window.editSaleInvoice(sale.id); };
+    item.appendChild(editButton);
+    const deleteButton = document.createElement("button");
+    deleteButton.className = "delete-button";
+    deleteButton.textContent = "حذف الفاتورة";
+    deleteButton.onclick = function () { window.deleteSaleInvoice(sale.id); };
+    item.appendChild(deleteButton);
+    item.appendChild(printButton);
+    list.appendChild(item);
+  });
+}
+
+function toggleInvoiceDetails(container, sale) {
+  const oldDetails = container.querySelector(".invoice-details");
+
+  if (oldDetails) {
+    oldDetails.remove();
+    return;
+  }
+
+  const oldInvoice = sale.paidAmount === undefined;
+  const paid = oldInvoice ? 0 : Number(sale.paidAmount);
+  const remaining = oldInvoice
+    ? Number(sale.total || 0)
+    : Number(sale.remainingAmount || 0);
+
+  const details = document.createElement("div");
+  details.className = "invoice-details";
+
+  const lines = [
+    "رقم الفاتورة: " + sale.id,
+    "التاريخ: " + sale.date,
+    "الفرع: " + (sale.branchName || ""),
+    "العميل: " + sale.customer,
+    "الصنف: " + sale.item,
+    "الكمية: " + sale.quantity,
+    "سعر الوحدة: " + formatMoney(sale.unitPrice) + " " + sale.currency,
+    "الإجمالي: " + formatMoney(sale.total) + " " + sale.currency,
+    "طريقة الدفع: " + (oldInvoice ? "غير مسجلة في الفاتورة القديمة" : paymentMethodName(sale.paymentMethod)),
+    "المبلغ المدفوع: " + formatMoney(paid) + " " + sale.currency,
+    "المبلغ المتبقي: " + formatMoney(remaining) + " " + sale.currency,
+    "حالة الدفع: " + (oldInvoice ? "غير مسجلة في الفاتورة القديمة" : paymentStatusName(sale.paymentStatus))
+  ];
+
+  details.textContent = lines.join("\n");
+  details.style.whiteSpace = "pre-line";
+  container.appendChild(details);
+}
+
+function printInvoice(sale) {
+  const oldInvoice = sale.paidAmount === undefined;
+  const paid = oldInvoice ? 0 : Number(sale.paidAmount);
+  const remaining = oldInvoice
+    ? Number(sale.total || 0)
+    : Number(sale.remainingAmount || 0);
+
+  const companyData = JSON.parse(
+    localStorage.getItem("myAccountSettings") || "{}"
+  );
+
+  const printWindow = window.open("", "_blank");
+
+  if (!printWindow) {
+    notifyUser("تعذر فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة.", true);
+    return;
+  }
+
+  const safe = function(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char];
+    });
+  };
+
+  printWindow.document.write(`
+    <!DOCTYPE html>
+    <html lang="ar" dir="rtl">
+    <head>
+      <meta charset="UTF-8">
+      <title>فاتورة ${safe(sale.id)}</title>
+      <style>
+        body { font-family: Arial; padding: 25px; color: #111; }
+        h1, h2 { text-align: center; }
+        .line { border-bottom: 1px solid #aaa; padding: 10px 0; }
+        .total { font-size: 21px; font-weight: bold; }
+        @media print { button { display: none; } }
+      </style>
+    </head>
+    <body>
+      <h1>${safe(companyData.company || "MY ACCOUNT")}</h1>
+      <h2>فاتورة مبيعات</h2>
+      <div class="line">رقم الفاتورة: ${safe(sale.id)}</div>
+      <div class="line">التاريخ: ${safe(sale.date)}</div>
+      <div class="line">الفرع: ${safe(sale.branchName || "")}</div>
+      <div class="line">العميل: ${safe(sale.customer)}</div>
+      <div class="line">الصنف: ${safe(sale.item)}</div>
+      <div class="line">الكمية: ${safe(sale.quantity)}</div>
+      <div class="line">سعر الوحدة: ${formatMoney(sale.unitPrice)} ${safe(sale.currency)}</div>
+      <div class="line total">الإجمالي: ${formatMoney(sale.total)} ${safe(sale.currency)}</div>
+      <div class="line">طريقة الدفع: ${oldInvoice ? "غير مسجلة" : paymentMethodName(sale.paymentMethod)}</div>
+      <div class="line">المبلغ المدفوع: ${formatMoney(paid)} ${safe(sale.currency)}</div>
+      <div class="line">المبلغ المتبقي: ${formatMoney(remaining)} ${safe(sale.currency)}</div>
+      <div class="line">حالة الدفع: ${oldInvoice ? "فاتورة قديمة" : paymentStatusName(sale.paymentStatus)}</div>
+      <p style="text-align:center;margin-top:40px">شكراً لتعاملكم معنا</p>
+      <button onclick="window.print()">طباعة</button>
+    </body>
+    </html>
+  `);
+
+  printWindow.document.close();
+}
+
+// تهيئة قاعدة البيانات عند فتح التطبيق
+try {
+  initializeDatabase();
+  updateActiveBranchDisplay();
+} catch (error) {
+  notifyUser("تعذر تجهيز قاعدة البيانات المحلية", true);
+}
+</script>
+
+<script>
+/* إضافة قسم المشتريات إلى MY ACCOUNT */
+(function () {
+  "use strict";
+
+  const main = document.querySelector("main");
+  if (!main || document.getElementById("purchases")) return;
+
+  // إنشاء واجهة المشتريات مع الحفاظ على تصميم التطبيق الحالي
+  const section = document.createElement("section");
+  section.id = "purchases";
+  section.className = "hidden";
+  section.innerHTML = `
+    <h2>فاتورة مشتريات جديدة</h2>
+    <div class="panel">
+      <label>رقم الفاتورة</label>
+      <input id="purchaseNumber" readonly>
+
+      <label>تاريخ الشراء</label>
+      <input id="purchaseDate" type="date">
+
+      <label>اسم المورد</label>
+      <input id="purchaseSupplier" placeholder="اسم المورد">
+
+      <label>اسم الصنف</label>
+      <input id="purchaseItem" placeholder="اسم المنتج أو الصنف">
+
+      <label>الكمية</label>
+      <input id="purchaseQuantity" type="number" min="0.01" step="any"
+        placeholder="أدخل الكمية" oninput="calculatePurchaseTotal()">
+
+      <label>سعر الوحدة</label>
+      <input id="purchaseUnitPrice" type="number" min="0" step="any"
+        placeholder="أدخل سعر الوحدة" oninput="calculatePurchaseTotal()">
+
+      <div class="total-box">
+        الإجمالي:
+        <span id="purchaseTotal">0</span>
+        <span id="purchaseCurrency">YER</span>
+      </div>
+
+      <div class="payment-box">
+        <h3>بيانات الدفع للمورد</h3>
+        <label>طريقة الدفع</label>
+        <select id="purchasePaymentMethod" onchange="purchasePaymentMethodChanged()">
+          <option value="cash">نقداً</option>
+          <option value="credit">آجل</option>
+          <option value="partial">جزئي</option>
+        </select>
+
+        <label>المبلغ المدفوع</label>
+        <input id="purchasePaidAmount" type="number" min="0" step="any"
+          value="0" oninput="calculatePurchasePayment()">
+
+        <label>المبلغ المتبقي</label>
+        <input id="purchaseRemainingAmount" readonly value="0">
+
+        <div class="total-box">
+          حالة الفاتورة:
+          <div id="purchasePaymentStatus" class="status unpaid">غير مدفوعة</div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button onclick="savePurchase()">حفظ فاتورة المشتريات</button>
+        <button onclick="clearPurchaseForm()">فاتورة جديدة</button>
+      </div>
+
+      <p id="purchaseMessage"></p>
+      <h2>سجل فواتير المشتريات</h2>
+      <div id="purchasesList"></div>
+      <button onclick="goHome()">العودة للرئيسية</button>
+    </div>
+  `;
+  main.appendChild(section);
+
+  // ربط بطاقة المشتريات بالقسم الجديد
+  const cards = document.querySelectorAll("#dashboard .card");
+  if (cards.length > 1) {
+    cards[1].onclick = function () {
+      window.openPurchases();
+    };
+  }
+
+  // جعل hideAll يخفي قسم المشتريات أيضاً
+  const originalHideAll = hideAll;
+  hideAll = function () {
+    originalHideAll();
+    document.getElementById("purchases").classList.add("hidden");
+  };
+
+  function purchaseNumber() {
+    return "PUR-" + Date.now();
+  }
+
+  function purchaseTotalWithoutPayment() {
+    const quantity = Number(document.getElementById("purchaseQuantity").value) || 0;
+    const price = Number(document.getElementById("purchaseUnitPrice").value) || 0;
+    return quantity * price;
+  }
+
+  window.openPurchases = function () {
+    if (!localStorage.getItem("myAccountActiveBranch")) {
+      notifyUser("اختر الفرع أولاً قبل تسجيل المشتريات", true);
+      return;
+    }
+
+    hideAll();
+    document.getElementById("purchases").classList.remove("hidden");
+    document.getElementById("purchaseCurrency").textContent = getCurrency();
+
+    if (!document.getElementById("purchaseNumber").value) {
+      document.getElementById("purchaseNumber").value = purchaseNumber();
+    }
+    if (!document.getElementById("purchaseDate").value) {
+      document.getElementById("purchaseDate").value =
+        new Date().toISOString().slice(0, 10);
+    }
+
+    calculatePurchaseTotal();
+    displayPurchases();
+  };
+
+  window.calculatePurchaseTotal = function () {
+    const total = purchaseTotalWithoutPayment();
+    document.getElementById("purchaseTotal").textContent = formatMoney(total);
+    document.getElementById("purchaseCurrency").textContent = getCurrency();
+    calculatePurchasePayment();
+    return total;
+  };
+
+  window.calculatePurchasePayment = function () {
+    const total = purchaseTotalWithoutPayment();
+    const method = document.getElementById("purchasePaymentMethod").value;
+    const paidInput = document.getElementById("purchasePaidAmount");
+    let paid = Number(paidInput.value) || 0;
+
+    if (method === "cash") {
+      paid = total;
+      paidInput.value = total;
+    } else if (method === "credit") {
+      paid = 0;
+      paidInput.value = 0;
+    }
+
+    paid = Math.max(0, Math.min(paid, total));
+    const remaining = Math.max(0, total - paid);
+    document.getElementById("purchaseRemainingAmount").value = formatMoney(remaining);
+
+    const status = document.getElementById("purchasePaymentStatus");
+    status.classList.remove("paid", "partial", "unpaid");
+
+    if (total > 0 && remaining === 0) {
+      status.textContent = "مدفوعة";
+      status.classList.add("paid");
+    } else if (paid > 0) {
+      status.textContent = "مدفوعة جزئياً";
+      status.classList.add("partial");
+    } else {
+      status.textContent = "غير مدفوعة";
+      status.classList.add("unpaid");
+    }
+    return { paid, remaining };
+  };
+
+  window.purchasePaymentMethodChanged = function () {
+    calculatePurchasePayment();
+  };
+
+  window.clearPurchaseForm = function () {
+    document.getElementById("purchaseNumber").value = purchaseNumber();
+    document.getElementById("purchaseDate").value =
+      new Date().toISOString().slice(0, 10);
+    document.getElementById("purchaseSupplier").value = "";
+    document.getElementById("purchaseItem").value = "";
+    document.getElementById("purchaseQuantity").value = "";
+    document.getElementById("purchaseUnitPrice").value = "";
+    document.getElementById("purchasePaymentMethod").value = "cash";
+    document.getElementById("purchasePaidAmount").value = "0";
+    document.getElementById("purchaseRemainingAmount").value = "0";
+    document.getElementById("purchaseTotal").textContent = "0";
+    document.getElementById("purchaseCurrency").textContent = getCurrency();
+    document.getElementById("purchaseMessage").textContent = "";
+    calculatePurchasePayment();
+  };
+
+  window.savePurchase = function () {
+    const active = localStorage.getItem("myAccountActiveBranch");
+    if (!active) {
+      notifyUser("اختر الفرع أولاً", true);
+      return;
+    }
+
+    const id = document.getElementById("purchaseNumber").value;
+    const date = document.getElementById("purchaseDate").value;
+    const supplier = document.getElementById("purchaseSupplier").value.trim();
+    const item = document.getElementById("purchaseItem").value.trim();
+    const quantity = Number(document.getElementById("purchaseQuantity").value);
+    const unitPrice = Number(document.getElementById("purchaseUnitPrice").value);
+
+    if (!date || !supplier || !item ||
+        !Number.isFinite(quantity) || quantity <= 0 ||
+        !Number.isFinite(unitPrice) || unitPrice < 0) {
+      notifyUser("أكمل بيانات فاتورة الشراء بشكل صحيح", true);
+      return;
+    }
+
+    const branch = JSON.parse(active);
+    const total = quantity * unitPrice;
+    const method = document.getElementById("purchasePaymentMethod").value;
+    let paid = Number(document.getElementById("purchasePaidAmount").value) || 0;
+
+    if (method === "cash") paid = total;
+    if (method === "credit") paid = 0;
+    if (paid < 0 || paid > total) {
+      notifyUser("المبلغ المدفوع لا يمكن أن يتجاوز الإجمالي", true);
+      return;
+    }
+
+    const remaining = total - paid;
+    let paymentStatus = "unpaid";
+    if (total > 0 && remaining === 0) paymentStatus = "paid";
+    else if (paid > 0) paymentStatus = "partial";
+
+    const invoice = {
+      id, date, supplier, item, quantity, unitPrice, total,
+      currency: getCurrency(),
+      branchCode: branch.code,
+      branchName: branch.name,
+      createdAt: new Date().toISOString(),
+      paymentMethod: method,
+      paidAmount: paid,
+      remainingAmount: remaining,
+      paymentStatus
+    };
+
+    const purchases = getBranchCollection("purchases");
+    if (purchases.some(record => record.id === id)) {
+      notifyUser("رقم الفاتورة مستخدم، أنشئ فاتورة جديدة", true);
+      return;
+    }
+
+    // ربط فاتورة الشراء بصنف المخزون المطابق بالاسم داخل الفرع النشط.
+    // لا يتم تعديل المبيعات أو إنشاء حركة مكررة عند تكرار رقم الفاتورة.
+    const inventoryItems = getBranchCollection("inventory");
+    const matchedItem = inventoryItems.find(function (stockItem) {
+      return String(stockItem.name || "").trim().toLowerCase() === item.trim().toLowerCase();
+    });
+
+    if (!matchedItem) {
+      notifyUser("الصنف غير موجود في المخزون. أضفه أولاً بنفس الاسم ثم احفظ فاتورة الشراء", true);
+      document.getElementById("purchaseMessage").textContent =
+        "يجب تسجيل الصنف في المخزون أولاً وبنفس الاسم.";
+      return;
+    }
+
+    if (!Array.isArray(matchedItem.movements)) matchedItem.movements = [];
+    if (matchedItem.movements.some(function (movement) {
+      return movement.purchaseId === id;
+    })) {
+      notifyUser("هذه الفاتورة أضيفت للمخزون مسبقاً", true);
+      return;
+    }
+
+    matchedItem.quantity = Number(matchedItem.quantity || 0) + quantity;
+    matchedItem.purchasePrice = unitPrice;
+    matchedItem.movements.push({
+      date: new Date().toISOString(),
+      type: "in",
+      quantity: quantity,
+      note: "إضافة من فاتورة مشتريات " + id + " - المورد: " + supplier,
+      purchaseId: id
+    });
+
+    // حفظ المخزون أولاً، ثم تسجيل الفاتورة؛ ولا يتم مسح بيانات قائمة أخرى.
+    if (!saveBranchCollection("inventory", inventoryItems)) return;
+    purchases.push(invoice);
+    if (saveBranchCollection("purchases", purchases)) {
+      document.getElementById("purchaseMessage").textContent =
+        "تم حفظ فاتورة المشتريات وتحديث كمية المخزون بنجاح";
+      notifyUser("تم حفظ الفاتورة وإضافة الكمية للمخزون");
+      clearPurchaseForm();
+      displayPurchases();
+      if (typeof displayInventory === "function") displayInventory();
+    }
+  };
+
+  function paymentMethodNameLocal(method) {
+    if (method === "cash") return "نقداً";
+    if (method === "credit") return "آجل";
+    if (method === "partial") return "جزئي";
+    return "غير محدد";
+  }
+
+  function paymentStatusNameLocal(status) {
+    if (status === "paid") return "مدفوعة";
+    if (status === "partial") return "مدفوعة جزئياً";
+    return "غير مدفوعة";
+  }
+
+  window.displayPurchases = function () {
+    const list = document.getElementById("purchasesList");
+    const purchases = getBranchCollection("purchases");
+    list.innerHTML = "";
+
+    if (!purchases.length) {
+      list.textContent = "لا توجد فواتير مشتريات لهذا الفرع حالياً";
+      return;
+    }
+
+    purchases.slice().reverse().forEach(function (purchase) {
+      const card = document.createElement("div");
+      card.className = "sale-item";
+
+      const info = document.createElement("div");
+      info.textContent =
+        "رقم الفاتورة: " + purchase.id +
+        " | التاريخ: " + purchase.date +
+        " | المورد: " + purchase.supplier +
+        " | الإجمالي: " + formatMoney(purchase.total) + " " + purchase.currency;
+
+      const oldInvoice = purchase.paidAmount === undefined;
+      const paid = oldInvoice ? 0 : Number(purchase.paidAmount);
+      const remaining = oldInvoice
+        ? Number(purchase.total || 0)
+        : Number(purchase.remainingAmount || 0);
+
+      const paymentInfo = document.createElement("div");
+      paymentInfo.textContent =
+        "المدفوع: " + formatMoney(paid) +
+        " | المتبقي: " + formatMoney(remaining) +
+        " | الحالة: " + (oldInvoice ? "غير مسجلة (فاتورة قديمة)" :
+          paymentStatusNameLocal(purchase.paymentStatus));
+
+      const detail = document.createElement("button");
+      detail.className = "detail-button";
+      detail.textContent = "عرض التفاصيل";
+      detail.onclick = function () {
+        const existing = card.querySelector(".invoice-details");
+        if (existing) {
+          existing.remove();
+          return;
+        }
+        const box = document.createElement("div");
+        box.className = "invoice-details";
+        box.style.whiteSpace = "pre-line";
+        box.textContent = [
+          "رقم الفاتورة: " + purchase.id,
+          "التاريخ: " + purchase.date,
+          "الفرع: " + (purchase.branchName || ""),
+          "المورد: " + purchase.supplier,
+          "الصنف: " + purchase.item,
+          "الكمية: " + purchase.quantity,
+          "سعر الوحدة: " + formatMoney(purchase.unitPrice) + " " + purchase.currency,
+          "الإجمالي: " + formatMoney(purchase.total) + " " + purchase.currency,
+          "طريقة الدفع: " + (oldInvoice ? "غير مسجلة في الفاتورة القديمة" :
+            paymentMethodNameLocal(purchase.paymentMethod)),
+          "المبلغ المدفوع: " + formatMoney(paid) + " " + purchase.currency,
+          "المبلغ المتبقي: " + formatMoney(remaining) + " " + purchase.currency,
+          "حالة الدفع: " + (oldInvoice ? "غير مسجلة في الفاتورة القديمة" :
+            paymentStatusNameLocal(purchase.paymentStatus))
+        ].join("\n");
+        card.appendChild(box);
+      };
+
+      const print = document.createElement("button");
+      print.className = "print-button";
+      print.textContent = "طباعة الفاتورة";
+      print.onclick = function () { printPurchase(purchase); };
+
+      card.appendChild(info);
+      card.appendChild(paymentInfo);
+      card.appendChild(detail);
+      const editButton = document.createElement("button");
+      editButton.className = "detail-button";
+      editButton.textContent = "تعديل الفاتورة";
+      editButton.onclick = function () { window.editPurchaseInvoice(purchase.id); };
+      card.appendChild(editButton);
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "delete-button";
+      deleteButton.textContent = "حذف الفاتورة";
+      deleteButton.onclick = function () { window.deletePurchaseInvoice(purchase.id); };
+      card.appendChild(deleteButton);
+      card.appendChild(print);
+      list.appendChild(card);
+    });
+  };
+
+  window.printPurchase = function (purchase) {
+    const oldInvoice = purchase.paidAmount === undefined;
+    const paid = oldInvoice ? 0 : Number(purchase.paidAmount);
+    const remaining = oldInvoice
+      ? Number(purchase.total || 0)
+      : Number(purchase.remainingAmount || 0);
+    let companyData = {};
+    try {
+      companyData = JSON.parse(localStorage.getItem("myAccountSettings") || "{}");
+    } catch (error) {}
+
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) {
+      notifyUser("تعذر فتح نافذة الطباعة. اسمح بالنوافذ المنبثقة.", true);
+      return;
+    }
+
+    const safe = function (value) {
+      return String(value ?? "").replace(/[&<>"']/g, function (char) {
+        return {
+          "&": "&amp;", "<": "&lt;", ">": "&gt;",
+          '"': "&quot;", "'": "&#39;"
+        }[char];
+      });
+    };
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html lang="ar" dir="rtl">
+      <head>
+        <meta charset="UTF-8">
+        <title>فاتورة مشتريات ${safe(purchase.id)}</title>
+        <style>
+          body { font-family: Arial; padding: 25px; color: #111; }
+          h1, h2 { text-align: center; }
+          .line { border-bottom: 1px solid #aaa; padding: 10px 0; }
+          .total { font-size: 21px; font-weight: bold; }
+          @media print { button { display: none; } }
+        </style>
+      </head>
+      <body>
+        <h1>${safe(companyData.company || "MY ACCOUNT")}</h1>
+        <h2>فاتورة مشتريات</h2>
+        <div class="line">رقم الفاتورة: ${safe(purchase.id)}</div>
+        <div class="line">التاريخ: ${safe(purchase.date)}</div>
+        <div class="line">الفرع: ${safe(purchase.branchName || "")}</div>
+        <div class="line">المورد: ${safe(purchase.supplier)}</div>
+        <div class="line">الصنف: ${safe(purchase.item)}</div>
+        <div class="line">الكمية: ${safe(purchase.quantity)}</div>
+        <div class="line">سعر الوحدة: ${formatMoney(purchase.unitPrice)} ${safe(purchase.currency)}</div>
+        <div class="line total">الإجمالي: ${formatMoney(purchase.total)} ${safe(purchase.currency)}</div>
+        <div class="line">طريقة الدفع: ${oldInvoice ? "غير مسجلة" : paymentMethodNameLocal(purchase.paymentMethod)}</div>
+        <div class="line">المبلغ المدفوع: ${formatMoney(paid)} ${safe(purchase.currency)}</div>
+        <div class="line">المبلغ المتبقي: ${formatMoney(remaining)} ${safe(purchase.currency)}</div>
+        <div class="line">حالة الدفع: ${oldInvoice ? "فاتورة قديمة" : paymentStatusNameLocal(purchase.paymentStatus)}</div>
+        <p style="text-align:center;margin-top:40px">شكراً لتعاملكم معنا</p>
+        <button onclick="window.print()">طباعة</button>
+      </body>
+      </html>
+    `);
+    printWindow.document.close();
+  };
+
+  // تحديث عرض العملة عند فتح القسم
+  document.getElementById("purchaseCurrency").textContent = getCurrency();
+})();
+
+/* نظام حذف موحد وآمن للفواتير والأصناف */
+window.deleteSaleInvoice = async function (invoiceId) {
+  const sales = getBranchCollection("sales");
+  const invoice = sales.find(x => String(x.id) === String(invoiceId));
+  if (!invoice) { notifyUser("لم يتم العثور على فاتورة المبيعات", true); return; }
+  const inventory = JSON.parse(JSON.stringify(getBranchCollection("inventory")));
+  let linkedStock = null, movementIndex = -1;
+  for (const stock of inventory) {
+    const movements = Array.isArray(stock.movements) ? stock.movements : [];
+    const idx = movements.findIndex(m => String(m.saleId) === String(invoice.id));
+    if (idx >= 0) { linkedStock = stock; movementIndex = idx; break; }
+  }
+  if (!linkedStock) { notifyUser("لا يمكن حذف هذه الفاتورة بأمان: لا توجد حركة مخزون مرتبطة بها. راجعها يدوياً أولاً.", true); return; }
+  if (!await showArabicConfirm("هل تريد حذف فاتورة المبيعات رقم «" + invoice.id + "»؟ سيتم إعادة الكمية المصروفة إلى المخزون، ولا يمكن التراجع.")) return;
+  const movement = linkedStock.movements[movementIndex];
+  const qty = Number(movement.quantity || invoice.quantity || 0);
+  if (!(qty > 0)) { notifyUser("تعذر تحديد كمية حركة المخزون؛ لم يتم الحذف", true); return; }
+  linkedStock.quantity = Number(linkedStock.quantity || 0) + qty;
+  linkedStock.movements.splice(movementIndex, 1);
+  const updatedSales = sales.filter(x => String(x.id) !== String(invoice.id));
+  if (!saveBranchCollection("inventory", inventory)) return;
+  if (!saveBranchCollection("sales", updatedSales)) { notifyUser("تعذر حفظ حذف الفاتورة؛ تحقق من البيانات", true); return; }
+  notifyUser("تم حذف فاتورة المبيعات وإعادة الكمية إلى المخزون");
+  displaySales(); if (typeof displayInventory === "function") displayInventory(); if (typeof displayContacts === "function") displayContacts();
+};
+
+window.deletePurchaseInvoice = async function (invoiceId) {
+  const purchases = getBranchCollection("purchases");
+  const invoice = purchases.find(x => String(x.id) === String(invoiceId));
+  if (!invoice) { notifyUser("لم يتم العثور على فاتورة المشتريات", true); return; }
+  const inventory = JSON.parse(JSON.stringify(getBranchCollection("inventory")));
+  let linkedStock = null, movementIndex = -1;
+  for (const stock of inventory) {
+    const movements = Array.isArray(stock.movements) ? stock.movements : [];
+    const idx = movements.findIndex(m => String(m.purchaseId) === String(invoice.id));
+    if (idx >= 0) { linkedStock = stock; movementIndex = idx; break; }
+  }
+  if (!linkedStock) { notifyUser("لا يمكن حذف هذه الفاتورة بأمان: لا توجد حركة مخزون مرتبطة بها. راجعها يدوياً أولاً.", true); return; }
+  const movement = linkedStock.movements[movementIndex];
+  const qty = Number(movement.quantity || invoice.quantity || 0);
+  if (!(qty > 0) || Number(linkedStock.quantity || 0) < qty) { notifyUser("لا يمكن حذف فاتورة الشراء لأن الكمية المضافة لم تعد متوفرة بالكامل في المخزون. راجع المخزون أولاً.", true); return; }
+  if (!await showArabicConfirm("هل تريد حذف فاتورة المشتريات رقم «" + invoice.id + "»؟ سيتم خصم الكمية المضافة منها من المخزون، ولا يمكن التراجع.")) return;
+  linkedStock.quantity = Number(linkedStock.quantity || 0) - qty;
+  linkedStock.movements.splice(movementIndex, 1);
+  const updatedPurchases = purchases.filter(x => String(x.id) !== String(invoice.id));
+  if (!saveBranchCollection("inventory", inventory)) return;
+  if (!saveBranchCollection("purchases", updatedPurchases)) { notifyUser("تعذر حفظ حذف الفاتورة؛ تحقق من البيانات", true); return; }
+  notifyUser("تم حذف فاتورة المشتريات وخصم كميتها من المخزون");
+  displayPurchases(); if (typeof displayInventory === "function") displayInventory(); if (typeof displayContacts === "function") displayContacts();
+};
+
+window.deleteInventoryItem = async function (itemId) {
+  const items = getBranchCollection("inventory");
+  const item = items.find(x => String(x.id) === String(itemId));
+  if (!item) { notifyUser("لم يتم العثور على الصنف", true); return; }
+  const sales = getBranchCollection("sales"), purchases = getBranchCollection("purchases");
+  const usedInInvoices = sales.some(x => String(x.item || "").trim().toLowerCase() === String(item.name || "").trim().toLowerCase()) || purchases.some(x => String(x.item || "").trim().toLowerCase() === String(item.name || "").trim().toLowerCase());
+  const movements = Array.isArray(item.movements) ? item.movements : [];
+  if (Number(item.quantity || 0) !== 0 || movements.length > 0 || usedInInvoices) {
+    notifyUser("لا يمكن حذف هذا الصنف لأنه يحتوي على رصيد أو سجل حركات أو فواتير مرتبطة. صفّر الرصيد واحتفظ بالسجل للمراجعة المحاسبية.", true); return;
+  }
+  if (!await showArabicConfirm("هل تريد حذف الصنف «" + item.name + "»؟ لا يمكن التراجع عن هذا الحذف.")) return;
+  const updated = items.filter(x => String(x.id) !== String(itemId));
+  if (!saveBranchCollection("inventory", updated)) return;
+  notifyUser("تم حذف الصنف بنجاح");
+  displayInventory();
+};
+
+</script>
+
+<script>
+/* قسم المخزون - يعمل لكل فرع بشكل مستقل */
+(function () {
+  "use strict";
+  const main = document.querySelector("main");
+  if (!main || document.getElementById("inventorySection")) return;
+
+  const section = document.createElement("section");
+  section.id = "inventorySection";
+  section.className = "hidden";
+  section.innerHTML = `
+    <h2>إدارة المخزون</h2>
+    <div class="panel">
+      <h3>إضافة صنف جديد</h3>
+      <label>كود الصنف</label>
+      <input id="invCode" placeholder="مثال: ITM001">
+      <label>اسم الصنف</label>
+      <input id="invName" placeholder="اسم المنتج">
+      <label>وحدة القياس</label>
+      <input id="invUnit" placeholder="قطعة، كرتون، كيلو..." value="قطعة">
+      <label>الكمية الافتتاحية</label>
+      <input id="invQty" type="number" min="0" step="any" value="0">
+      <label>سعر الشراء</label>
+      <input id="invPurchasePrice" type="number" min="0" step="any" value="0">
+      <label>سعر البيع</label>
+      <input id="invSalePrice" type="number" min="0" step="any" value="0">
+      <label>حد التنبيه عند انخفاض الكمية</label>
+      <input id="invMinQty" type="number" min="0" step="any" value="0">
+      <div class="actions">
+        <button onclick="saveInventoryItem()">حفظ الصنف</button>
+        <button onclick="clearInventoryForm()">تفريغ الحقول</button>
+      </div>
+      <p id="inventoryMessage"></p>
+    </div>
+    <h2>الأصناف المسجلة</h2>
+    <div id="inventorySummary" class="total-box"></div>
+    <div id="inventoryList"></div>
+    <button onclick="goHome()">العودة للرئيسية</button>
+  `;
+  main.appendChild(section);
+
+  const previousHideAll = hideAll;
+  hideAll = function () {
+    previousHideAll();
+    const inv = document.getElementById("inventorySection");
+    if (inv) inv.classList.add("hidden");
+  };
+
+  function currency() {
+    return typeof getCurrency === "function" ? getCurrency() : "YER";
+  }
+  function number(value) {
+    const n = Number(value);
+    return Number.isFinite(n) ? n : 0;
+  }
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, c => ({
+      "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+    }[c]));
+  }
+  function getItems() {
+    const items = getBranchCollection("inventory");
+    return Array.isArray(items) ? items : [];
+  }
+  function saveItems(items) {
+    return saveBranchCollection("inventory", items);
+  }
+
+  window.openInventory = function () {
+    if (!localStorage.getItem("myAccountActiveBranch")) {
+      notifyUser("اختر الفرع أولاً لفتح المخزون", true);
+      return;
+    }
+    hideAll();
+    section.classList.remove("hidden");
+    clearInventoryForm();
+    displayInventory();
+  };
+
+  window.clearInventoryForm = function () {
+    ["invCode", "invName"].forEach(id => document.getElementById(id).value = "");
+    document.getElementById("invUnit").value = "قطعة";
+    document.getElementById("invQty").value = "0";
+    document.getElementById("invPurchasePrice").value = "0";
+    document.getElementById("invSalePrice").value = "0";
+    document.getElementById("invMinQty").value = "0";
+    document.getElementById("inventoryMessage").textContent = "";
+  };
+
+  window.saveInventoryItem = function () {
+    if (!localStorage.getItem("myAccountActiveBranch")) {
+      notifyUser("اختر الفرع أولاً", true); return;
+    }
+    const code = document.getElementById("invCode").value.trim();
+    const name = document.getElementById("invName").value.trim();
+    const unit = document.getElementById("invUnit").value.trim() || "قطعة";
+    const quantity = number(document.getElementById("invQty").value);
+    const purchasePrice = number(document.getElementById("invPurchasePrice").value);
+    const salePrice = number(document.getElementById("invSalePrice").value);
+    const minQuantity = number(document.getElementById("invMinQty").value);
+    if (!code || !name) { notifyUser("أدخل كود الصنف واسمه", true); return; }
+    if ([quantity, purchasePrice, salePrice, minQuantity].some(v => v < 0)) {
+      notifyUser("لا يمكن إدخال قيم سالبة", true); return;
+    }
+    const items = getItems();
+    if (items.some(item => String(item.code).toLowerCase() === code.toLowerCase())) {
+      notifyUser("كود الصنف مستخدم مسبقاً", true); return;
+    }
+    const item = {
+      id: "STK-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+      code, name, unit, quantity, purchasePrice, salePrice, minQuantity,
+      currency: currency(), createdAt: new Date().toISOString(), movements: []
+    };
+    if (quantity > 0) item.movements.push({
+      date: new Date().toISOString(), type: "opening", quantity,
+      note: "رصيد افتتاحي"
+    });
+    items.push(item);
+    if (saveItems(items)) {
+      notifyUser("تم حفظ الصنف في مخزون الفرع");
+      clearInventoryForm();
+      displayInventory();
+    }
+  };
+
+  window.adjustInventoryStock = function (itemId, direction) {
+    const input = document.getElementById("invMove_" + itemId);
+    const qty = number(input && input.value);
+    if (!(qty > 0)) { notifyUser("أدخل كمية صحيحة أكبر من صفر", true); return; }
+    const items = getItems();
+    const item = items.find(x => x.id === itemId);
+    if (!item) { notifyUser("الصنف غير موجود", true); return; }
+    if (direction === "out" && qty > number(item.quantity)) {
+      notifyUser("الكمية المطلوبة أكبر من الرصيد المتوفر", true); return;
+    }
+    item.quantity = number(item.quantity) + (direction === "in" ? qty : -qty);
+    if (!Array.isArray(item.movements)) item.movements = [];
+    item.movements.push({
+      date: new Date().toISOString(), type: direction, quantity: qty,
+      note: direction === "in" ? "إضافة للمخزون" : "صرف من المخزون"
+    });
+    if (saveItems(items)) {
+      notifyUser(direction === "in" ? "تمت إضافة الكمية" : "تم صرف الكمية");
+      displayInventory();
+    }
+  };
+
+  window.showInventoryHistory = function (itemId) {
+    const item = getItems().find(x => x.id === itemId);
+    if (!item) return;
+    const history = (item.movements || []).slice().reverse();
+    const lines = history.map(m => {
+      const label = m.type === "in" ? "إضافة" : m.type === "out" ? "صرف" : "رصيد افتتاحي";
+      return `${new Date(m.date).toLocaleString("ar")} — ${label}: ${m.quantity} ${item.unit}`;
+    });
+    alert("حركة الصنف: " + item.name + "\n\n" + (lines.join("\n") || "لا توجد حركات مسجلة"));
+  };
+
+  window.displayInventory = function () {
+    const list = document.getElementById("inventoryList");
+    const summary = document.getElementById("inventorySummary");
+    const items = getItems();
+    const low = items.filter(x => number(x.quantity) <= number(x.minQuantity));
+    summary.textContent = `عدد الأصناف: ${items.length} | أصناف وصلت حد التنبيه: ${low.length}`;
+    if (!items.length) {
+      list.innerHTML = '<div class="branch-item">لا توجد أصناف مسجلة في هذا الفرع حتى الآن.</div>';
+      return;
+    }
+    list.innerHTML = items.slice().reverse().map(item => {
+      const isLow = number(item.quantity) <= number(item.minQuantity);
+      return `<div class="branch-item">
+        <strong>${escapeHtml(item.name)}</strong><br>
+        كود الصنف: ${escapeHtml(item.code)}<br>
+        الرصيد المتوفر: <strong>${number(item.quantity)} ${escapeHtml(item.unit || "قطعة")}</strong><br>
+        سعر الشراء: ${number(item.purchasePrice)} ${escapeHtml(item.currency || currency())}<br>
+        سعر البيع: ${number(item.salePrice)} ${escapeHtml(item.currency || currency())}<br>
+        حد التنبيه: ${number(item.minQuantity)}
+        <div class="status ${isLow ? "unpaid" : "paid"}">${isLow ? "تنبيه: المخزون منخفض" : "الرصيد جيد"}</div>
+        <label>كمية الحركة</label>
+        <input id="invMove_${escapeHtml(item.id)}" type="number" min="0.01" step="any" placeholder="أدخل الكمية">
+        <div class="actions inventory-actions">
+          <button onclick="adjustInventoryStock('${escapeHtml(item.id)}','in')">إضافة كمية</button>
+          <button class="delete-button" onclick="adjustInventoryStock('${escapeHtml(item.id)}','out')">صرف كمية</button>
+          <button class="detail-button" onclick="showInventoryHistory('${escapeHtml(item.id)}')">سجل الحركة</button>
+          <button class="delete-button" onclick="deleteInventoryItem('${escapeHtml(item.id)}')">حذف الصنف</button>
+        </div>
+      </div>`;
+    }).join("");
+  };
+})();
+
+
+/* إدارة العملاء والموردين وربط سجلهم بالفواتير */
+(function () {
+  "use strict";
+  const main = document.querySelector("main");
+  if (!main || document.getElementById("contacts")) return;
+
+  const section = document.createElement("section");
+  section.id = "contacts";
+  section.className = "hidden";
+  section.innerHTML = `
+    <h2>إدارة العملاء والموردين</h2>
+    <div class="panel">
+      <div class="actions">
+        <button type="button" onclick="setContactType('customer')">العملاء</button>
+        <button type="button" onclick="setContactType('supplier')">الموردون</button>
+      </div>
+      <h3 id="contactFormTitle">إضافة عميل</h3>
+      <label>الاسم</label>
+      <input id="contactName" placeholder="الاسم الكامل">
+      <label>رقم الهاتف</label>
+      <input id="contactPhone" type="tel" placeholder="رقم الهاتف">
+      <label>العنوان</label>
+      <input id="contactAddress" placeholder="المدينة أو العنوان">
+      <label>ملاحظات</label>
+      <input id="contactNotes" placeholder="ملاحظات اختيارية">
+      <div class="actions">
+        <button type="button" onclick="saveContact()">حفظ البيانات</button>
+        <button type="button" onclick="clearContactForm()">تفريغ الحقول</button>
+      </div>
+      <p id="contactMessage"></p>
+      <h3 id="contactsListTitle">قائمة العملاء</h3>
+      <div id="contactsList"></div>
+      <button type="button" onclick="goHome()">العودة للرئيسية</button>
+    </div>`;
+  main.appendChild(section);
+
+  const originalHideAll = hideAll;
+  hideAll = function () {
+    originalHideAll();
+    section.classList.add("hidden");
+  };
+
+  let currentType = "customer";
+  let editingContactId = null;
+  window.openContacts = function (type) {
+    if (!localStorage.getItem("myAccountActiveBranch")) {
+      notifyUser("اختر الفرع أولاً", true);
+      return;
+    }
+    hideAll();
+    section.classList.remove("hidden");
+    setContactType(type || "customer");
+  };
+
+  window.setContactType = function (type) {
+    currentType = type === "supplier" ? "supplier" : "customer";
+    document.getElementById("contactFormTitle").textContent = currentType === "customer" ? "إضافة عميل" : "إضافة مورد";
+    document.getElementById("contactsListTitle").textContent = currentType === "customer" ? "قائمة العملاء" : "قائمة الموردين";
+    clearContactForm();
+    displayContacts();
+  };
+
+  window.clearContactForm = function () {
+    editingContactId = null;
+    ["contactName", "contactPhone", "contactAddress", "contactNotes"].forEach(id => {
+      document.getElementById(id).value = "";
+    });
+    document.getElementById("contactMessage").textContent = "";
+    document.getElementById("contactFormTitle").textContent = currentType === "customer" ? "إضافة عميل" : "إضافة مورد";
+  };
+
+  function collectionName() { return currentType === "customer" ? "customers" : "suppliers"; }
+  function invoiceTotals(name) {
+    const sales = getBranchCollection("sales");
+    const purchases = getBranchCollection("purchases");
+    const same = value => String(value || "").trim().toLowerCase() === String(name || "").trim().toLowerCase();
+    if (currentType === "customer") {
+      const rows = sales.filter(x => same(x.customer));
+      return { total: rows.reduce((n,x) => n + Number(x.total || 0), 0), paid: rows.reduce((n,x) => n + Number(x.paidAmount || 0), 0), remaining: rows.reduce((n,x) => n + Number(x.remainingAmount || 0), 0), count: rows.length };
+    }
+    const rows = purchases.filter(x => same(x.supplier));
+    return { total: rows.reduce((n,x) => n + Number(x.total || 0), 0), paid: rows.reduce((n,x) => n + Number(x.paidAmount || 0), 0), remaining: rows.reduce((n,x) => n + Number(x.remainingAmount || 0), 0), count: rows.length };
+  }
+
+  window.saveContact = function () {
+    const name = document.getElementById("contactName").value.trim();
+    if (!name) { notifyUser("اكتب الاسم أولاً", true); return; }
+    const records = getBranchCollection(collectionName());
+    const key = name.toLowerCase();
+    const editing = editingContactId ? records.find(x => String(x.id) === String(editingContactId)) : null;
+    const duplicate = records.find(x => String(x.name || "").trim().toLowerCase() === key && (!editing || String(x.id) !== String(editing.id)));
+    if (duplicate) { notifyUser("يوجد سجل آخر بنفس الاسم. استخدم اسماً مختلفاً.", true); return; }
+    const oldName = editing ? String(editing.name || "") : "";
+    const record = {
+      id: editing ? editing.id : currentType.toUpperCase() + "-" + Date.now(),
+      name: name,
+      phone: document.getElementById("contactPhone").value.trim(),
+      address: document.getElementById("contactAddress").value.trim(),
+      notes: document.getElementById("contactNotes").value.trim(),
+      updatedAt: new Date().toISOString()
+    };
+    if (editing) Object.assign(editing, record); else records.push(record);
+    if (!saveBranchCollection(collectionName(), records)) return;
+    // عند تغيير الاسم، حدّث اسم الطرف في فواتيره حتى يبقى الارتباط وسجل الحساب صحيحاً.
+    if (editing && oldName.trim().toLowerCase() !== name.trim().toLowerCase()) {
+      const invoiceCollection = currentType === "customer" ? "sales" : "purchases";
+      const partyKey = currentType === "customer" ? "customer" : "supplier";
+      const invoices = getBranchCollection(invoiceCollection);
+      let changed = false;
+      invoices.forEach(inv => {
+        if (String(inv[partyKey] || "").trim().toLowerCase() === oldName.trim().toLowerCase()) {
+          inv[partyKey] = name;
+          changed = true;
+        }
+      });
+      if (changed && !saveBranchCollection(invoiceCollection, invoices)) return;
+    }
+    notifyUser(editing ? "تم تحديث بيانات السجل والفواتير المرتبطة" : "تمت إضافة السجل بنجاح");
+    clearContactForm();
+    displayContacts();
+  };
+
+  function contactSafe(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function (char) {
+      return {
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[char];
+    });
+  }
+
+  window.displayContacts = function () {
+    const records = getBranchCollection(collectionName());
+    const host = document.getElementById("contactsList");
+    if (!records.length) { host.innerHTML = "<p>لا توجد بيانات مسجلة حتى الآن.</p>"; return; }
+    host.innerHTML = records.map(record => {
+      const totals = invoiceTotals(record.name);
+      return `<div class="panel" style="margin-top:12px">
+        <strong>${contactSafe(record.name)}</strong>
+        <div class="line">الهاتف: ${contactSafe(record.phone || "—")}</div>
+        <div class="line">العنوان: ${contactSafe(record.address || "—")}</div>
+        <div class="line">عدد الفواتير: ${totals.count}</div>
+        <div class="line">إجمالي الفواتير: ${formatMoney(totals.total)} ${contactSafe(getCurrency())}</div>
+        <div class="line">المدفوع: ${formatMoney(totals.paid)} ${contactSafe(getCurrency())}</div>
+        <div class="line">المتبقي: ${formatMoney(totals.remaining)} ${contactSafe(getCurrency())}</div>
+        <div class="line">ملاحظات: ${contactSafe(record.notes || "—")}</div>
+        <div class="actions">
+          <button type="button" onclick="editContact('${String(record.id).replace(/'/g,"\'")}')">تعديل</button>
+          <button type="button" class="delete-button" onclick="deleteContact('${String(record.id).replace(/'/g,"\'")}')">حذف</button>
+        </div>
+      </div>`;
+    }).join("");
+  };
+
+  window.deleteContact = async function (id) {
+    const records = getBranchCollection(collectionName());
+    const record = records.find(x => String(x.id) === String(id));
+    if (!record) { notifyUser("لم يتم العثور على السجل", true); return; }
+
+    // لا نحذف جهة اتصال لها فواتير؛ حتى تبقى سجلات الحسابات والفواتير سليمة.
+    const totals = invoiceTotals(record.name);
+    if (totals.count > 0) {
+      notifyUser("لا يمكن حذف هذا السجل لأنه مرتبط بـ " + totals.count + " فاتورة. احتفظ به حتى لا تتأثر السجلات المحاسبية.", true);
+      return;
+    }
+    const label = currentType === "customer" ? "العميل" : "المورد";
+    if (!await showArabicConfirm("هل تريد حذف " + label + " «" + record.name + "»؟ لا يمكن التراجع عن هذا الحذف.")) return;
+    const updated = records.filter(x => String(x.id) !== String(id));
+    if (!saveBranchCollection(collectionName(), updated)) return;
+    if (String(editingContactId) === String(id)) clearContactForm();
+    notifyUser("تم حذف " + label + " بنجاح");
+    displayContacts();
+  };
+
+  window.editContact = function (id) {
+    const record = getBranchCollection(collectionName()).find(x => String(x.id) === String(id));
+    if (!record) return;
+    editingContactId = record.id;
+    document.getElementById("contactFormTitle").textContent = currentType === "customer" ? "تعديل بيانات العميل" : "تعديل بيانات المورد";
+    document.getElementById("contactName").value = record.name || "";
+    document.getElementById("contactPhone").value = record.phone || "";
+    document.getElementById("contactAddress").value = record.address || "";
+    document.getElementById("contactNotes").value = record.notes || "";
+    document.getElementById("contactMessage").textContent = "عدّل البيانات ثم اضغط حفظ البيانات. لإلغاء التعديل اضغط تفريغ الحقول.";
+    document.getElementById("contactFormTitle").scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+
+  // تعديل الفواتير مع معالجة حركة المخزون المرتبطة بها، دون تغيير رقم الفاتورة.
+  function editInvoiceSafely(kind, invoiceId) {
+    const isSale = kind === "sale";
+    const collection = isSale ? "sales" : "purchases";
+    const partyKey = isSale ? "customer" : "supplier";
+    const list = getBranchCollection(collection);
+    const invoice = list.find(x => String(x.id) === String(invoiceId));
+    if (!invoice) { notifyUser("لم يتم العثور على الفاتورة", true); return; }
+
+    const ask = (label, oldValue) => {
+      const value = prompt(label, String(oldValue ?? ""));
+      return value === null ? null : value.trim();
+    };
+    const date = ask("تاريخ الفاتورة", invoice.date);
+    if (date === null) return;
+    const party = ask(isSale ? "اسم العميل" : "اسم المورد", invoice[partyKey]);
+    if (party === null) return;
+    const itemName = ask("اسم الصنف", invoice.item);
+    if (itemName === null) return;
+    const qtyText = ask("الكمية", invoice.quantity);
+    if (qtyText === null) return;
+    const priceText = ask("سعر الوحدة", invoice.unitPrice);
+    if (priceText === null) return;
+    const method = ask("طريقة الدفع: cash نقداً / credit آجل / partial جزئي", invoice.paymentMethod || "credit");
+    if (method === null) return;
+    const qty = Number(qtyText), price = Number(priceText);
+    if (!date || !party || !itemName || !Number.isFinite(qty) || qty <= 0 || !Number.isFinite(price) || price < 0 || !["cash","credit","partial"].includes(method)) {
+      notifyUser("البيانات غير صحيحة. استخدم cash أو credit أو partial للدفع", true); return;
+    }
+    const total = qty * price;
+    let paidDefault = invoice.paidAmount === undefined ? 0 : Number(invoice.paidAmount || 0);
+    if (method === "cash") paidDefault = total;
+    if (method === "credit") paidDefault = 0;
+    const paidText = ask("المبلغ المدفوع", paidDefault);
+    if (paidText === null) return;
+    const paid = Number(paidText);
+    if (!Number.isFinite(paid) || paid < 0 || paid > total) { notifyUser("المبلغ المدفوع غير صحيح", true); return; }
+
+    const oldItemName = String(invoice.item || "").trim().toLowerCase();
+    const newItemName = itemName.trim().toLowerCase();
+    const stockChanged = oldItemName !== newItemName || Number(invoice.quantity) !== qty;
+    const inventory = JSON.parse(JSON.stringify(getBranchCollection("inventory")));
+    let oldStock = null, oldMovementIndex = -1;
+    for (const stock of inventory) {
+      const movements = Array.isArray(stock.movements) ? stock.movements : [];
+      const idx = movements.findIndex(m => isSale ? String(m.saleId) === String(invoice.id) : String(m.purchaseId) === String(invoice.id));
+      if (idx >= 0) { oldStock = stock; oldMovementIndex = idx; break; }
+    }
+    if (stockChanged && !oldStock) {
+      notifyUser("هذه فاتورة قديمة ولا توجد لها حركة مخزون مرتبطة. لم يتم تعديل الصنف أو الكمية حفاظاً على الرصيد.", true); return;
+    }
+    if (oldStock) {
+      const oldMovement = oldStock.movements[oldMovementIndex];
+      const oldQty = Number(oldMovement.quantity || invoice.quantity || 0);
+      // عكس الحركة الأصلية أولاً.
+      oldStock.quantity = Number(oldStock.quantity || 0) + (isSale ? oldQty : -oldQty);
+      if (oldStock.quantity < 0) { notifyUser("لا يمكن تعديل الفاتورة: عكس حركة الشراء سيجعل المخزون سالباً", true); return; }
+      oldStock.movements.splice(oldMovementIndex, 1);
+      if (stockChanged || oldStock.name.trim().toLowerCase() !== newItemName) {
+        const newStock = inventory.find(x => String(x.name || "").trim().toLowerCase() === newItemName);
+        if (!newStock) { notifyUser("الصنف الجديد غير موجود في المخزون. أضفه أولاً", true); return; }
+        if (isSale && Number(newStock.quantity || 0) < qty) { notifyUser("الرصيد غير كافٍ للصنف الجديد", true); return; }
+        newStock.quantity = Number(newStock.quantity || 0) + (isSale ? -qty : qty);
+        if (!Array.isArray(newStock.movements)) newStock.movements = [];
+        newStock.movements.push({ date: new Date().toISOString(), type: isSale ? "out" : "in", quantity: qty, note: (isSale ? "تعديل فاتورة مبيعات " : "تعديل فاتورة مشتريات ") + invoice.id, ...(isSale ? {saleId: invoice.id} : {purchaseId: invoice.id}) });
+        if (!isSale) newStock.purchasePrice = price;
+      } else {
+        // الصنف والكمية لم يتغيرا؛ نعيد الحركة الأصلية بالكمية نفسها.
+        oldStock.quantity = Number(oldStock.quantity || 0) + (isSale ? -qty : qty);
+        oldStock.movements.push({ date: new Date().toISOString(), type: isSale ? "out" : "in", quantity: qty, note: "تعديل بيانات الفاتورة " + invoice.id, ...(isSale ? {saleId: invoice.id} : {purchaseId: invoice.id}) });
+        if (!isSale) oldStock.purchasePrice = price;
+      }
+      if (!saveBranchCollection("inventory", inventory)) return;
+    }
+    Object.assign(invoice, { date, [partyKey]: party, item: itemName, quantity: qty, unitPrice: price, total, paymentMethod: method, paidAmount: paid, remainingAmount: total-paid, paymentStatus: total-paid === 0 ? "paid" : paid > 0 ? "partial" : "unpaid", updatedAt: new Date().toISOString() });
+    if (!saveBranchCollection(collection, list)) return;
+    notifyUser("تم تعديل الفاتورة بنجاح");
+    if (isSale) displaySales(); else displayPurchases();
+    if (typeof displayInventory === "function") displayInventory();
+    if (typeof displayContacts === "function") displayContacts();
+  }
+  window.editSaleInvoice = id => editInvoiceSafely("sale", id);
+  window.editPurchaseInvoice = id => editInvoiceSafely("purchase", id);
+
+  // إنشاء سجل تلقائي للعميل أو المورد عند حفظ فاتورة جديدة، دون تغيير الفواتير السابقة.
+  const originalSaveSale = window.saveSale;
+  window.saveSale = function () {
+    const before = getBranchCollection("sales").length;
+    originalSaveSale();
+    const sales = getBranchCollection("sales");
+    if (sales.length > before) upsertInvoiceContact("customers", sales[sales.length - 1].customer);
+  };
+  const originalSavePurchase = window.savePurchase;
+  if (typeof originalSavePurchase === "function") {
+    window.savePurchase = function () {
+      const before = getBranchCollection("purchases").length;
+      originalSavePurchase();
+      const purchases = getBranchCollection("purchases");
+      if (purchases.length > before) upsertInvoiceContact("suppliers", purchases[purchases.length - 1].supplier);
+    };
+  }
+  function upsertInvoiceContact(collection, name) {
+    if (!name) return;
+    const records = getBranchCollection(collection);
+    if (records.some(x => String(x.name || "").trim().toLowerCase() === String(name).trim().toLowerCase())) return;
+    records.push({ id: collection.toUpperCase() + "-" + Date.now(), name: name, phone: "", address: "", notes: "أُضيف تلقائياً من فاتورة", updatedAt: new Date().toISOString() });
+    saveBranchCollection(collection, records);
+  }
+})();
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./service-worker.js').catch(function (error) {
+      console.error('تعذر تسجيل خدمة التشغيل دون إنترنت:', error);
+    });
+  });
+}
+</script>
+</body>
+</html>

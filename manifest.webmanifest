@@ -1,0 +1,16 @@
+{
+  "id": "./",
+  "name": "MY ACCOUNT",
+  "short_name": "MY ACCOUNT",
+  "description": "نظام الإدارة والمحاسبة MY ACCOUNT",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#222326",
+  "theme_color": "#172f49",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
